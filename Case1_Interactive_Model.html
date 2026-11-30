@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case 1: Sales Up, Profit Down | Interactive Model</title>
+<style>
+:root{--navy:#312E81;--ink:#1E2433;--muted:#556070;--line:#C9D2DE;--bg:#F4F6FB;--green:#15803D;--greenL:#DCFCE7;--red:#DC2626;--redL:#FEE2E2;--amber:#B45309;--amberL:#FEF3C7;--blue:#2563EB;--blueL:#DBEAFE;--purple:#7C3AED;--purpleL:#EDE9FE;--teal:#0F766E;--tealL:#CCFBF1;--grey:#8A93A0}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Segoe UI",Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:16.5px;line-height:1.5}
+header{background:linear-gradient(90deg,#312E81 0%,#4338CA 45%,#0E7490 100%);color:#fff;padding:20px 28px 0}
+header h1{margin:0;font-size:27px}
+header p{margin:4px 0 14px;color:#E0E7FF;font-size:15px}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+nav button{flex:0 0 auto;background:transparent;border:0;color:#E0E7FF;padding:11px 15px;font-size:15.5px;font-weight:600;cursor:pointer;border-radius:0}
+nav button.active{background:var(--bg);color:var(--navy);border-top:4px solid #F59E0B}
+main{padding:24px 28px 44px;max-width:1340px;margin:0 auto}
+.panel{display:none}.panel.active{display:block}
+h2{font-size:24px;color:var(--navy);margin:0 0 6px}
+h3{margin:0 0 10px;font-size:17.5px;color:var(--navy)}
+.lead{color:var(--muted);margin:0 0 16px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:0;padding:18px 20px;box-shadow:0 2px 6px rgba(30,36,51,.06)}
+.kpi{border-top:5px solid var(--blue)}
+.g5 .kpi:nth-child(1){border-top-color:#2563EB}.g5 .kpi:nth-child(2){border-top-color:#7C3AED}.g5 .kpi:nth-child(3){border-top-color:#0D9488}.g5 .kpi:nth-child(4){border-top-color:#F59E0B}.g5 .kpi:nth-child(5){border-top-color:#DB2777}
+.kpi .lab{font-size:14px;color:var(--muted);font-weight:600}.kpi .val{font-size:27px;font-weight:700;margin:2px 0}.kpi .chg{font-size:15px;font-weight:700}
+.pos{color:var(--green)}.neg{color:var(--red)}.flat{color:var(--muted)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th{background:#3730A3;color:#fff;text-align:right;padding:9px 11px;font-weight:600;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:8px 11px;border-bottom:1px solid #E2E8F0;text-align:right;white-space:nowrap}
+tr:nth-child(even) td{background:#FAFBFE}
+tr.total td{font-weight:700;background:#EEF2FF}
+.story{font-size:18px;font-weight:600;color:#312E81;background:#EEF2FF;border-left:6px solid #6366F1;padding:13px 18px;margin:16px 0}
+details{margin-top:16px;background:#fff;border:1.5px solid var(--line);padding:11px 15px}
+summary{cursor:pointer;font-weight:600;color:var(--navy)}
+pre{background:#F1F5F9;padding:10px 12px;font-size:13.5px;white-space:pre-wrap;margin:8px 0 0}
+svg text{font-family:"Segoe UI",Calibri,Arial,sans-serif}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:13px;height:13px;margin-right:6px;vertical-align:-1px}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.why div{padding:13px 16px;border:1.5px solid var(--line);background:#fff;border-top:5px solid}
+.why div:nth-child(1){border-top-color:#2563EB;background:#F5F9FF}.why div:nth-child(2){border-top-color:#7C3AED;background:#FAF7FF}.why div:nth-child(3){border-top-color:#0D9488;background:#F3FDFB}
+.why b{display:block;font-size:13px;margin-bottom:3px}
+.why div:nth-child(1) b{color:#2563EB}.why div:nth-child(2) b{color:#7C3AED}.why div:nth-child(3) b{color:#0D9488}
+.qbox{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:stretch}
+.bigq{background:linear-gradient(135deg,#4338CA,#7C3AED);color:#fff;padding:24px 26px;display:flex;flex-direction:column;justify-content:center;border:0}
+.bigq .t{font-size:14px;color:#E0E7FF;font-weight:700}.bigq .q{font-size:28px;font-weight:700;line-height:1.3;margin-top:6px}
+.flow{display:flex;gap:10px;align-items:stretch;margin:6px 0}
+.flow .st{flex:1;background:#fff;border:1.5px solid var(--line);padding:13px 15px;border-top:5px solid}
+.flow .st:nth-child(1){border-top-color:#2563EB}.flow .st:nth-child(3){border-top-color:#7C3AED}.flow .st:nth-child(5){border-top-color:#0D9488}.flow .st:nth-child(7){border-top-color:#F59E0B}
+.flow .st .n{width:32px;height:32px;border-radius:50%;background:#4338CA;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.flow .st b{display:block;color:var(--navy);font-size:16px}.flow .st span{font-size:14.5px;color:var(--muted)}
+.flow .st a{font-size:14px;font-weight:700;color:#2563EB;cursor:pointer;text-decoration:underline}
+.flow .ar{display:flex;align-items:center;color:#94A3B8;font-size:24px;font-weight:700}
+.eq{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:19px;font-weight:700;margin:10px 0 12px}
+.eq .tk{padding:9px 15px;background:var(--blueL);color:#1D4ED8;border:1.5px solid #93C5FD}
+.eq .tk.r{background:var(--redL);color:#B91C1C;border-color:#FCA5A5}.eq .tk.g{background:var(--greenL);color:#15803D;border-color:#86EFAC}.eq .tk.n{background:#4338CA;color:#fff;border-color:#4338CA}
+.eq .op{color:var(--muted)}
+.hyp th{text-align:left;white-space:normal}.hyp td{text-align:left;white-space:normal;vertical-align:top;font-size:15px}
+.chip{display:inline-block;padding:4px 10px;font-size:13.5px;font-weight:700;white-space:nowrap;border:1.5px solid}
+.chip.main{background:var(--redL);color:#B91C1C;border-color:#FCA5A5}.chip.contrib{background:var(--amberL);color:#92400E;border-color:#FCD34D}.chip.offset{background:var(--greenL);color:#15803D;border-color:#86EFAC}.chip.small{background:#F1F5F9;color:var(--muted);border-color:#CBD5E1}
+.go{font-weight:700;color:#2563EB;cursor:pointer;text-decoration:underline;font-size:14px}
+.readkey{display:flex;gap:18px;flex-wrap:wrap;font-size:14.5px;color:var(--muted)}
+.readkey i{display:inline-block;width:13px;height:13px;margin-right:6px;vertical-align:-1px}
+.seg{display:inline-flex;border:1.5px solid var(--line);background:#fff;flex-wrap:wrap}
+.seg button{border:0;background:#fff;padding:9px 15px;font-weight:600;color:var(--navy);cursor:pointer;font-size:15px;border-right:1.5px solid var(--line)}
+.seg button:last-child{border-right:0}.seg button.on{background:#4338CA;color:#fff}
+.tgl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tg{border:1.5px solid var(--line);border-left:6px solid #CBD5E1;padding:11px 13px;background:#fff;cursor:pointer;text-align:left;font-family:inherit;font-size:inherit}
+.tg b{display:block;color:var(--navy);font-size:15.5px}.tg span{font-size:13.5px;color:var(--muted)}
+.tg.on{border-color:#6366F1;border-left-color:#4338CA;background:#EEF2FF}
+.tg .sw{float:right;width:36px;height:20px;border-radius:10px;background:#CBD5E1;position:relative;margin-top:2px}
+.tg .sw:after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.tg.on .sw{background:#22C55E}.tg.on .sw:after{left:18px}
+.opts{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+.opts label{font-size:14px;font-weight:600;color:var(--navy)}
+select{border:1.5px solid var(--line);border-radius:0;padding:7px 9px;font-size:15px;font-family:inherit;background:#fff;max-width:100%}
+.treewrap{position:relative;padding:8px 0 12px}
+.tree-row{display:flex;justify-content:center;gap:18px;margin-bottom:34px;position:relative;z-index:1}
+.node{background:#fff;border:1.5px solid var(--line);border-top:5px solid #94A3B8;padding:10px 12px;width:215px;text-align:center}
+#n-ebitda{border-top-color:#4338CA}#n-contrib,#n-fixed{border-top-color:#7C3AED}#n-rev,#n-mat,#n-conv{border-top-color:#0D9488}#n-units,#n-price,#n-mix{border-top-color:#F59E0B}
+.node .nt{font-weight:700;color:var(--navy);font-size:16px}.node .nf{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.node .nv{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);margin-top:2px}.node .nv b{color:var(--ink)}
+.node .nc{margin-top:6px;font-size:17px;font-weight:700;padding:3px 0}
+.node.top{border-width:2px;border-top-width:6px}.node .ncase{font-size:12.5px;color:var(--grey);margin-top:3px}
+#treeLines{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.exp{display:grid;grid-template-columns:310px 1fr;gap:16px}
+.alist button{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-left:6px solid #CBD5E1;background:#fff;padding:11px 13px;margin-bottom:8px;cursor:pointer;font-family:inherit;font-size:inherit}
+.alist button b{display:block;color:var(--navy);font-size:15.5px}.alist button span{font-size:13.5px;color:var(--muted)}
+.alist button:nth-child(1).on{border-left-color:#2563EB}.alist button:nth-child(2).on{border-left-color:#16A34A}.alist button:nth-child(3).on{border-left-color:#F59E0B}.alist button:nth-child(4).on{border-left-color:#DB2777}.alist button:nth-child(5).on{border-left-color:#7C3AED}
+.alist button.on{background:#EEF2FF;border-color:#A5B4FC}
+.expl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.expl div{padding:11px 13px;font-size:14.5px;border:1.5px solid var(--line);border-top:4px solid}
+.expl div:nth-child(1){background:#F5F9FF;border-top-color:#2563EB}.expl div:nth-child(2){background:#FAF7FF;border-top-color:#7C3AED}.expl div:nth-child(3){background:#F0FDF4;border-top-color:#16A34A}
+.expl b{display:block;font-size:13px;margin-bottom:3px;color:var(--navy)}
+.verdicts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.vcard{border:1.5px solid var(--line);border-top:5px solid #6366F1;padding:13px 15px;background:#fff}
+.vcard .vt{font-weight:700;color:var(--navy)}.vcard .vv{font-size:22px;font-weight:700;margin:4px 0}
+.vbtns{display:flex;gap:6px;margin-top:6px}
+.vbtns button{flex:1;border:1.5px solid var(--line);background:#fff;padding:7px;font-weight:600;cursor:pointer;font-size:14.5px}
+.vbtns button.sel-t{background:var(--greenL);border-color:#22C55E;color:#15803D}.vbtns button.sel-m{background:var(--redL);border-color:#F87171;color:#B91C1C}
+.vfb{font-size:14px;margin-top:6px;min-height:18px}
+.note{font-size:13.5px;color:var(--muted)}
+.tablewrap{overflow:auto;max-height:560px;border:1.5px solid var(--line);-webkit-overflow-scrolling:touch}
+.tablewrap th{position:sticky;top:0;z-index:2}
+@media(max-width:1000px){
+  .g2,.g3,.g5,.why,.expl,.verdicts,.exp,.qbox{grid-template-columns:1fr}
+  .g5{grid-template-columns:1fr 1fr}
+  .tgl{grid-template-columns:1fr 1fr}
+  .flow{flex-direction:column}.flow .ar{display:none}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  header{padding:14px 14px 0}header h1{font-size:22px}header p{font-size:13.5px}
+  main{padding:16px 12px 36px}
+  h2{font-size:21px}
+  .card{padding:14px}
+  .bigq .q{font-size:22px}
+  .g5,.tgl{grid-template-columns:1fr}
+  .kpi .val{font-size:24px}
+  .eq{font-size:15px;gap:6px}.eq .tk{padding:6px 9px}
+  .tree-row{flex-direction:column;align-items:center;gap:12px;margin-bottom:12px}
+  .node{width:100%;max-width:420px}
+  #treeLines{display:none}
+  .story{font-size:16px}
+  .hyp td,.hyp th{font-size:14px}
+  .seg button{padding:8px 10px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Case 1: Sales Up, Profit Down</h1>
+  <p>Vardhan Thermal Systems, April to September 2026. Uses the Data and Fixed costs sheets of the Session 1 workbook. Money in Rs lakh unless stated.</p>
+  <nav id="tabs">
+    <button data-t="start" class="active">1. Start here</button>
+    <button data-t="summary">2. Plan vs actual</button>
+    <button data-t="tree">3. Driver tree</button>
+    <button data-t="explore">4. Explore relationships</button>
+    <button data-t="lines">5. Product lines</button>
+    <button data-t="bridge">6. Profit bridge</button>
+    <button data-t="metal">7. Metal recovery and KPIs</button>
+    <button data-t="data">8. Data</button>
+  </nav>
+</header>
+<main>
+
+<!-- 1 START -->
+<section class="panel active" id="start">
+  <div class="qbox">
+    <div class="bigq"><span class="t">THE QUESTION WE ARE ANSWERING</span><span class="q" id="bigQ"></span></div>
+    <div class="card"><h3>The headline numbers</h3><div id="startChart"></div></div>
+  </div>
+
+  <h3 style="margin-top:22px">Why these calculations, and not others?</h3>
+  <div class="card">
+    <p style="margin:0 0 6px">Every rupee of EBITDA is made by exactly five drivers. So any reason for the fall <b>must</b> show up in one of them:</p>
+    <div class="eq"><span class="tk n">EBITDA</span><span class="op">=</span><span class="tk">Units</span><span class="op">x</span><span class="op">(</span><span class="tk g">Price</span><span class="op">-</span><span class="tk r">Material</span><span class="op">-</span><span class="tk r">Conversion</span><span class="op">)</span><span class="op">-</span><span class="tk r">Fixed costs</span></div>
+    <p class="note" style="margin:0">Units can change in two ways: how many we sell in total (<b>volume</b>), and which products we sell (<b>mix</b>). Other things people mention, such as on-time delivery or headcount, matter only through these drivers. That is why we compare plan and actual for these drivers, and nothing else.</p>
+  </div>
+
+  <h3 style="margin-top:22px">How we find the answer, in four steps</h3>
+  <div class="flow">
+    <div class="st"><div class="n">1</div><b>See the gap</b><span>Compare plan and actual for revenue, units, costs and EBITDA.</span><br><a onclick="go('summary')">Tab 2: Plan vs actual</a></div><div class="ar">&#8250;</div>
+    <div class="st"><div class="n">2</div><b>Break profit into drivers</b><span>Switch each real change on, one at a time, and watch EBITDA.</span><br><a onclick="go('tree')">Tab 3: Driver tree</a></div><div class="ar">&#8250;</div>
+    <div class="st"><div class="n">3</div><b>Test each possible cause</b><span>Look at two or three variables together to see what moves with what.</span><br><a onclick="go('explore')">Tab 4 and 5</a></div><div class="ar">&#8250;</div>
+    <div class="st"><div class="n">4</div><b>Put a rupee value on each cause</b><span>The bridge splits the gap exactly; then check which KPIs told the truth.</span><br><a onclick="go('bridge')">Tab 6 and 7</a></div>
+  </div>
+
+  <h3 style="margin-top:22px">Five possible explanations, and how we test each one</h3>
+  <div class="card tw" style="padding:0"><table class="hyp" id="hypTable" style="min-width:860px"></table></div>
+
+  <div class="card" style="margin-top:16px"><h3>How to read the graphs</h3>
+    <div class="readkey"><span><i style="background:#16A34A"></i>Green: helps profit</span><span><i style="background:#EF4444"></i>Red: hurts profit</span><span><i style="background:#4338CA"></i>Indigo: totals or actual</span><span><i style="background:#60A5FA"></i>Light blue: plan</span><span><i style="background:#CBD5E1"></i>Grey: for comparison</span></div>
+  </div>
+</section>
+
+<!-- 2 SUMMARY -->
+<section class="panel" id="summary">
+  <h2>Plan vs actual: see the gap</h2>
+  <div class="why"><div><b>QUESTION</b>How far is each number from plan?</div><div><b>WE COMPARE</b>Plan and actual for revenue, units, costs, contribution and EBITDA</div><div><b>LOOK FOR</b>Numbers that move in opposite directions: revenue up while profit is down</div></div>
+  <div class="grid g5" id="kpis"></div>
+  <div class="story" id="sumStory"></div>
+  <div class="grid g2">
+    <div class="card"><h3>Plan vs actual (Rs lakh)</h3><div class="tw" id="sumTable"></div></div>
+    <div class="card"><h3>Change vs plan, %</h3><div id="sumChart"></div><p class="note">Costs going up are shown red because they hurt profit.</p></div>
+  </div>
+  <details><summary>Excel formulas behind this tab (Workspace Step 1)</summary>
+<pre>Revenue     =SUMPRODUCT(units, price)/LAKH
+Material    =SUMPRODUCT(units, material per unit)/LAKH
+Conversion  =SUMPRODUCT(units, conversion per unit)/LAKH
+Contribution=Revenue - Material - Conversion
+EBITDA      =Contribution - Fixed costs
+Variance %  =(Actual - Plan) / Plan</pre></details>
+</section>
+
+<!-- 3 TREE -->
+<section class="panel" id="tree">
+  <h2>Driver tree: switch on each change and watch EBITDA</h2>
+  <div class="why"><div><b>QUESTION</b>Which driver change moves EBITDA the most?</div><div><b>WE COMPARE</b>Plan EBITDA with EBITDA after switching on one real change at a time</div><div><b>LOOK FOR</b>The switch that makes the biggest jump, and switches that pull in opposite directions</div></div>
+  <div class="opts"><span class="seg" id="treeMode"><button class="on" data-m="real">What actually happened</button><button data-m="ill">Simple illustrations</button></span></div>
+  <div class="card" id="realBox">
+    <h3>Switch on the changes that happened (all switched on = the actual result)</h3>
+    <div class="tgl" id="toggles"></div>
+  </div>
+  <div class="card" id="illBox" style="display:none">
+    <h3>Pick an illustration (applied to the plan)</h3>
+    <div class="tgl" id="ills"></div>
+  </div>
+  <div class="story" id="treeStory"></div>
+  <div class="card treewrap" id="treeCard">
+    <svg id="treeLines"></svg>
+    <div class="tree-row"><div class="node top" id="n-ebitda"></div></div>
+    <div class="tree-row"><div class="node" id="n-contrib"></div><div class="node" id="n-fixed"></div></div>
+    <div class="tree-row"><div class="node" id="n-rev"></div><div class="node" id="n-mat"></div><div class="node" id="n-conv"></div></div>
+    <div class="tree-row"><div class="node" id="n-units"></div><div class="node" id="n-price"></div><div class="node" id="n-mix"></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Change vs plan, %</h3><div id="treeChart"></div></div>
+    <div class="card"><h3>Margins: plan vs this view</h3><div id="treeMargin"></div></div>
+  </div>
+</section>
+
+<!-- 4 EXPLORE -->
+<section class="panel" id="explore">
+  <h2>Explore relationships: what moves with what?</h2>
+  <p class="lead">Each analysis looks at two or three variables together to test one possible cause. Pick an analysis, then use the options to change the view.</p>
+  <div class="exp">
+    <div class="alist" id="alist"></div>
+    <div class="card">
+      <h3 id="aTitle"></h3>
+      <div class="opts" id="aOpts"></div>
+      <div id="aChart"></div>
+      <div class="expl"><div><b>WHY THIS ANALYSIS</b><span id="aWhy"></span></div><div><b>WHAT TO LOOK FOR</b><span id="aLook"></span></div><div class="res"><b>WHAT THE DATA SHOWS</b><span id="aRes"></span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 LINES -->
+<section class="panel" id="lines">
+  <h2>Product lines: who grew, and at what margin?</h2>
+  <div class="why"><div><b>QUESTION</b>Did we sell more of low-margin products?</div><div><b>WE COMPARE</b>Units change, revenue and contribution margin for each line</div><div><b>LOOK FOR</b>A fast-growing line with a low margin, while high-margin lines shrink</div></div>
+  <div class="card"><h3>By product line</h3><div class="tw" id="lineTable"></div></div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card"><h3>Units change vs plan, %</h3><div id="lineUnits"></div></div>
+    <div class="card"><h3>Contribution margin %: plan vs actual</h3><div id="lineCM"></div></div>
+    <div class="card"><h3>Share of actual revenue, %</h3><div id="lineShare"></div></div>
+  </div>
+  <details><summary>Excel formulas behind this tab (Workspace Step 2)</summary>
+<pre>Plan units          =SUMIFS(Data!E5:E34, Data!B5:B34, "L1")
+Units change %      =Actual units / Plan units - 1
+Contribution margin =SUMPRODUCT((Data!B5:B34="L1")*units, price - material - conversion)/LAKH / revenue
+Share of revenue    =Line actual revenue / Total actual revenue</pre></details>
+</section>
+
+<!-- 6 BRIDGE -->
+<section class="panel" id="bridge">
+  <h2>Profit bridge: a rupee value for each cause</h2>
+  <div class="why"><div><b>QUESTION</b>How much of the gap does each cause explain?</div><div><b>WE COMPARE</b>Plan and actual for one driver at a time, keeping the others fixed</div><div><b>LOOK FOR</b>The biggest red bar; the bars must add up exactly (check = 0)</div></div>
+  <div class="opts"><label>Show the bridge for</label><select id="bLine" onchange="renderBridge()"></select><span class="note" id="bNote"></span></div>
+  <div class="card"><h3 id="bTitle"></h3><div id="bridgeChart"></div></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>The bridge in numbers</h3><div class="tw" id="bridgeTable"></div></div>
+    <div class="card"><h3>Effects ranked, Rs lakh</h3><div id="bridgeRank"></div></div>
+  </div>
+  <details><summary>Excel formulas behind this tab (Workspace Step 3)</summary>
+<pre>Volume     =Plan contribution x (Actual units / Plan units - 1)
+Mix        =SUMPRODUCT(actual units, plan contribution per unit)/LAKH - Plan contribution x Actual units / Plan units
+Price      =SUMPRODUCT(actual units, actual price - plan price)/LAKH
+Material   =-SUMPRODUCT(actual units, actual material - plan material)/LAKH
+Conversion =-SUMPRODUCT(actual units, actual conversion - plan conversion)/LAKH
+Fixed      =-(Actual fixed - Plan fixed)
+Check      =Plan EBITDA + all effects - Actual EBITDA   (should be 0)</pre></details>
+</section>
+
+<!-- 7 METAL -->
+<section class="panel" id="metal">
+  <h2>Metal cost recovery, and which KPIs told the truth</h2>
+  <div class="why"><div><b>QUESTION</b>How much of the material cost increase did we pass on to customers?</div><div><b>WE COMPARE</b>Price increase billed vs material cost increase, by line and by month</div><div><b>LOOK FOR</b>Recovery well below 100%, and price increases arriving months after cost increases</div></div>
+  <div class="grid g3">
+    <div class="card kpi"><div class="lab">Material cost increase</div><div class="val neg" id="mInc"></div><div class="note">Actual material per unit above plan, x actual units</div></div>
+    <div class="card kpi"><div class="lab">Recovered through higher prices</div><div class="val pos" id="mRec"></div><div class="note">Price effect from the bridge</div></div>
+    <div class="card kpi"><div class="lab">Metal cost recovery %</div><div class="val" id="mPct"></div><div class="note">Recovered / cost increase</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Recovery % by line</h3><div id="recLine"></div></div>
+    <div class="card"><h3>Month by month: cost increase vs recovered, Rs lakh</h3><div id="recMonth"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>What if recovery had been higher?</h3>
+    <div class="opts"><span class="seg" id="recSeg"></span></div>
+    <div id="recOut"></div>
+  </div>
+  <h3 style="margin:22px 0 10px">Dashboard KPIs: Trust or Misleading? Choose, then check.</h3>
+  <div class="verdicts" id="verdicts"></div>
+</section>
+
+<!-- 8 DATA -->
+<section class="panel" id="data">
+  <h2>Data from the workbook</h2>
+  <p class="lead">The Data and Fixed costs sheets, exactly as in the Excel file. Use the filters to look at one line or one month.</p>
+  <div class="opts"><label>Line</label><select id="fLine" onchange="renderData()"></select><label>Month</label><select id="fMonth" onchange="renderData()"></select></div>
+  <div class="card"><div class="tablewrap"><table id="dataTable"></table></div></div>
+  <div class="card" style="margin-top:16px"><h3>Fixed costs by month (Rs lakh)</h3><div class="tw" id="fixedTable"></div></div>
+</section>
+</main>
+
+<script>
+const D = {"rows": [{"m": "Apr-26", "l": "L1", "c": "Customer A (compact cars)", "p": "Radiator", "pu": 28800, "pp": 2400.0, "pm": 1450.0, "pc": 350.0, "au": 25790, "ap": 2400.0, "am": 1511.0, "ac": 357.0}, {"m": "Apr-26", "l": "L2", "c": "Customer A (compact cars)", "p": "Condenser", "pu": 24000, "pp": 1800.0, "pm": 1150.0, "pc": 260.0, "au": 22208, "ap": 1800.0, "am": 1202.0, "ac": 265.0}, {"m": "Apr-26", "l": "L3", "c": "Customer B (SUVs)", "p": "HVAC module", "pu": 7680, "pp": 14000.0, "pm": 10600.0, "pc": 1700.0, "au": 9323, "ap": 14000.0, "am": 10823.0, "ac": 1802.0}, {"m": "Apr-26", "l": "L4", "c": "Customer B (SUVs)", "p": "Radiator", "pu": 8640, "pp": 2900.0, "pm": 1800.0, "pc": 400.0, "au": 9456, "ap": 2900.0, "am": 1876.0, "ac": 408.0}, {"m": "Apr-26", "l": "L5", "c": "Aftermarket and export", "p": "Radiator", "pu": 3840, "pp": 2200.0, "pm": 1300.0, "pc": 380.0, "au": 3821, "ap": 2200.0, "am": 1355.0, "ac": 388.0}, {"m": "May-26", "l": "L1", "c": "Customer A (compact cars)", "p": "Radiator", "pu": 29400, "pp": 2400.0, "pm": 1450.0, "pc": 350.0, "au": 26592, "ap": 2400.0, "am": 1531.0, "ac": 357.0}, {"m": "May-26", "l": "L2", "c": "Customer A (compact cars)", "p": "Condenser", "pu": 24500, "pp": 1800.0, "pm": 1150.0, "pc": 260.0, "au": 22899, "ap": 1800.0, "am": 1219.0, "ac": 265.0}, {"m": "May-26", "l": "L3", "c": "Customer B (SUVs)", "p": "HVAC module", "pu": 7840, "pp": 14000.0, "pm": 10600.0, "pc": 1700.0, "au": 9613, "ap": 14000.0, "am": 10897.0, "ac": 1802.0}, {"m": "May-26", "l": "L4", "c": "Customer B (SUVs)", "p": "Radiator", "pu": 8820, "pp": 2900.0, "pm": 1800.0, "pc": 400.0, "au": 9751, "ap": 2900.0, "am": 1901.0, "ac": 408.0}, {"m": "May-26", "l": "L5", "c": "Aftermarket and export", "p": "Radiator", "pu": 3920, "pp": 2200.0, "pm": 1300.0, "pc": 380.0, "au": 3940, "ap": 2200.0, "am": 1373.0, "ac": 388.0}, {"m": "Jun-26", "l": "L1", "c": "Customer A (compact cars)", "p": "Radiator", "pu": 30000, "pp": 2400.0, "pm": 1450.0, "pc": 350.0, "au": 26730, "ap": 2400.0, "am": 1552.0, "ac": 357.0}, {"m": "Jun-26", "l": "L2", "c": "Customer A (compact cars)", "p": "Condenser", "pu": 25000, "pp": 1800.0, "pm": 1150.0, "pc": 260.0, "au": 23018, "ap": 1800.0, "am": 1236.0, "ac": 265.0}, {"m": "Jun-26", "l": "L3", "c": "Customer B (SUVs)", "p": "HVAC module", "pu": 8000, "pp": 14000.0, "pm": 10600.0, "pc": 1700.0, "au": 9662, "ap": 14000.0, "am": 10971.0, "ac": 1802.0}, {"m": "Jun-26", "l": "L4", "c": "Customer B (SUVs)", "p": "Radiator", "pu": 9000, "pp": 2900.0, "pm": 1800.0, "pc": 400.0, "au": 9801, "ap": 2900.0, "am": 1926.0, "ac": 408.0}, {"m": "Jun-26", "l": "L5", "c": "Aftermarket and export", "p": "Radiator", "pu": 4000, "pp": 2200.0, "pm": 1300.0, "pc": 380.0, "au": 3960, "ap": 2200.0, "am": 1391.0, "ac": 388.0}, {"m": "Jul-26", "l": "L1", "c": "Customer A (compact cars)", "p": "Radiator", "pu": 30000, "pp": 2400.0, "pm": 1450.0, "pc": 350.0, "au": 27000, "ap": 2484.0, "am": 1562.0, "ac": 357.0}, {"m": "Jul-26", "l": "L2", "c": "Customer A (compact cars)", "p": "Condenser", "pu": 25000, "pp": 1800.0, "pm": 1150.0, "pc": 260.0, "au": 23250, "ap": 1871.0, "am": 1245.0, "ac": 265.0}, {"m": "Jul-26", "l": "L3", "c": "Customer B (SUVs)", "p": "HVAC module", "pu": 8000, "pp": 14000.0, "pm": 10600.0, "pc": 1700.0, "au": 9760, "ap": 14306.0, "am": 11008.0, "ac": 1802.0}, {"m": "Jul-26", "l": "L4", "c": "Customer B (SUVs)", "p": "Radiator", "pu": 9000, "pp": 2900.0, "pm": 1800.0, "pc": 400.0, "au": 9900, "ap": 3004.0, "am": 1939.0, "ac": 408.0}, {"m": "Jul-26", "l": "L5", "c": "Aftermarket and export", "p": "Radiator", "pu": 4000, "pp": 2200.0, "pm": 1300.0, "pc": 380.0, "au": 4000, "ap": 2200.0, "am": 1400.0, "ac": 388.0}, {"m": "Aug-26", "l": "L1", "c": "Customer A (compact cars)", "p": "Radiator", "pu": 30600, "pp": 2400.0, "pm": 1450.0, "pc": 350.0, "au": 27815, "ap": 2488.0, "am": 1567.0, "ac": 357.0}, {"m": "Aug-26", "l": "L2", "c": "Customer A (compact cars)", "p": "Condenser", "pu": 25500, "pp": 1800.0, "pm": 1150.0, "pc": 260.0, "au": 23952, "ap": 1874.0, "am": 1249.0, "ac": 265.0}, {"m": "Aug-26", "l": "L3", "c": "Customer B (SUVs)", "p": "HVAC module", "pu": 8160, "pp": 14000.0, "pm": 10600.0, "pc": 1700.0, "au": 10055, "ap": 14320.0, "am": 11027.0, "ac": 1802.0}, {"m": "Aug-26", "l": "L4", "c": "Customer B (SUVs)", "p": "Radiator", "pu": 9180, "pp": 2900.0, "pm": 1800.0, "pc": 400.0, "au": 10199, "ap": 3009.0, "am": 1945.0, "ac": 408.0}, {"m": "Aug-26", "l": "L5", "c": "Aftermarket and export", "p": "Radiator", "pu": 4080, "pp": 2200.0, "pm": 1300.0, "pc": 380.0, "au": 4121, "ap": 2200.0, "am": 1405.0, "ac": 388.0}, {"m": "Sep-26", "l": "L1", "c": "Customer A (compact cars)", "p": "Radiator", "pu": 31200, "pp": 2400.0, "pm": 1450.0, "pc": 350.0, "au": 27940, "ap": 2492.0, "am": 1572.0, "ac": 357.0}, {"m": "Sep-26", "l": "L2", "c": "Customer A (compact cars)", "p": "Condenser", "pu": 26000, "pp": 1800.0, "pm": 1150.0, "pc": 260.0, "au": 24059, "ap": 1878.0, "am": 1254.0, "ac": 265.0}, {"m": "Sep-26", "l": "L3", "c": "Customer B (SUVs)", "p": "HVAC module", "pu": 8320, "pp": 14000.0, "pm": 10600.0, "pc": 1700.0, "au": 10100, "ap": 14334.0, "am": 11045.0, "ac": 1802.0}, {"m": "Sep-26", "l": "L4", "c": "Customer B (SUVs)", "p": "Radiator", "pu": 9360, "pp": 2900.0, "pm": 1800.0, "pc": 400.0, "au": 10245, "ap": 3013.0, "am": 1951.0, "ac": 408.0}, {"m": "Sep-26", "l": "L5", "c": "Aftermarket and export", "p": "Radiator", "pu": 4160, "pp": 2200.0, "pm": 1300.0, "pc": 380.0, "au": 4139, "ap": 2200.0, "am": 1409.0, "ac": 388.0}], "fixed": [{"m": "Apr-26", "plan": 20200000.0, "freight": 400000.0, "ot": 300000.0, "other": 20200000.0}, {"m": "May-26", "plan": 20400000.0, "freight": 600000.0, "ot": 400000.0, "other": 20400000.0}, {"m": "Jun-26", "plan": 20600000.0, "freight": 900000.0, "ot": 600000.0, "other": 20600000.0}, {"m": "Jul-26", "plan": 20700000.0, "freight": 1000000.0, "ot": 700000.0, "other": 20700000.0}, {"m": "Aug-26", "plan": 20900000.0, "freight": 1200000.0, "ot": 800000.0, "other": 20900000.0}, {"m": "Sep-26", "plan": 21200000.0, "freight": 1400000.0, "ot": 900000.0, "other": 21200000.0}]};
+const LAKH = 100000;
+const LINES = {L1:'L1 Radiator, Customer A', L2:'L2 Condenser, Customer A', L3:'L3 HVAC module, Customer B', L4:'L4 Radiator, Customer B', L5:'L5 Radiator, aftermarket'};
+const C = {navy:'#4338CA', green:'#16A34A', red:'#EF4444', amber:'#F59E0B', blue:'#60A5FA', grey:'#CBD5E1', purple:'#8B5CF6', teal:'#14B8A6', pink:'#EC4899'};
+const MONTHS = [...new Set(D.rows.map(r => r.m))];
+const fmt = (v, d=1) => isFinite(v) ? v.toLocaleString('en-IN', {minimumFractionDigits:d, maximumFractionDigits:d}) : '-';
+const pct = (v, d=1) => isFinite(v) ? ((v > 0 ? '+' : '') + (v*100).toFixed(d) + '%') : '-';
+const pp = v => (v >= 0 ? '+' : '') + (v*100).toFixed(1) + ' pts';
+const cls = v => v > 0.0005 ? 'pos' : (v < -0.0005 ? 'neg' : 'flat');
+const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+const go = t => document.querySelector(`#tabs button[data-t=${t}]`).click();
+
+/* ---------- model ---------- */
+function totals(rows, fixed) {
+  const P = {rev: sum(rows, r => r.pu*r.pp)/LAKH, mat: sum(rows, r => r.pu*r.pm)/LAKH, conv: sum(rows, r => r.pu*r.pc)/LAKH, units: sum(rows, r => r.pu), fixed: fixed ? sum(fixed, f => f.plan)/LAKH : 0};
+  const A = {rev: sum(rows, r => r.au*r.ap)/LAKH, mat: sum(rows, r => r.au*r.am)/LAKH, conv: sum(rows, r => r.au*r.ac)/LAKH, units: sum(rows, r => r.au), fixed: fixed ? sum(fixed, f => f.freight + f.ot + f.other)/LAKH : 0};
+  for (const X of [P, A]) { X.contrib = X.rev - X.mat - X.conv; X.ebitda = X.contrib - X.fixed; X.margin = X.ebitda/X.rev; X.cm = X.contrib/X.rev; X.matPct = X.mat/X.rev; }
+  const volume = P.contrib * (A.units/P.units - 1);
+  const mix = sum(rows, r => r.au*(r.pp - r.pm - r.pc))/LAKH - P.contrib*A.units/P.units;
+  const price = sum(rows, r => r.au*(r.ap - r.pp))/LAKH;
+  const material = -sum(rows, r => r.au*(r.am - r.pm))/LAKH;
+  const conversion = -sum(rows, r => r.au*(r.ac - r.pc))/LAKH;
+  const fixedEff = -(A.fixed - P.fixed);
+  return {P, A, volume, mix, price, material, conversion, fixedEff, recovery: price / -material};
+}
+const M = totals(D.rows, D.fixed);
+const LS = Object.keys(LINES).map(l => {
+  const rr = D.rows.filter(r => r.l === l), t = totals(rr, null);
+  return {l, name: LINES[l], pu: t.P.units, au: t.A.units, pr: t.P.rev, ar: t.A.rev, pcm: t.P.cm, acm: t.A.cm, share: t.A.rev / M.A.rev, rec: t.recovery, t};
+});
+
+/* ---------- charts ---------- */
+function cw(id, def) { const el = document.getElementById(id); const w = el ? el.clientWidth : 0; return w > 50 ? Math.max(300, Math.round(w)) : def; }
+function svgEl(w, h) { return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:${h}px" xmlns="http://www.w3.org/2000/svg">`; }
+function barChart(id, labels, series, o = {}) {
+  const W = cw(id, o.w || 560), H = o.h || 270, padL = 10, padR = 10, padT = 28;
+  const narrow = W / labels.length < 78, padB = narrow ? 70 : 50, fs = W / labels.length / series.length < 44 ? 11 : 13;
+  const vals = series.flatMap(s => s.values).filter(isFinite);
+  let max = Math.max(0, ...vals), min = Math.min(0, ...vals); if (max === min) max = 1;
+  const span = max - min; max += span*0.14; if (min < 0) min -= span*0.14;
+  const y = v => padT + (max - v)/(max - min)*(H - padT - padB);
+  const gw = (W - padL - padR)/labels.length, bw = Math.min(46, gw*0.7/series.length);
+  let s = svgEl(W, H) + `<line x1="${padL}" x2="${W-padR}" y1="${y(0)}" y2="${y(0)}" stroke="#9AA3AE"/>`;
+  labels.forEach((lab, i) => {
+    const cx = padL + gw*i + gw/2;
+    series.forEach((se, j) => {
+      const v = se.values[i]; if (!isFinite(v)) return;
+      const x = cx - (series.length*bw)/2 + j*bw + 2, col = se.colorFn ? se.colorFn(v, i) : se.color;
+      s += `<rect x="${x}" y="${y(Math.max(0, v))}" width="${bw-4}" height="${Math.max(Math.abs(y(v) - y(0)), 1)}" fill="${col}" rx="0"><title>${se.name}: ${o.fmt ? o.fmt(v) : fmt(v)}</title></rect>`;
+      s += `<text x="${x + (bw-4)/2}" y="${v >= 0 ? y(v) - 6 : y(v) + 15}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="#1E2433">${o.fmt ? o.fmt(v) : fmt(v)}</text>`;
+    });
+    if (narrow) s += `<text x="${cx}" y="${H - padB + 14}" text-anchor="end" font-size="12.5" fill="#1E2433" transform="rotate(-35 ${cx} ${H - padB + 14})">${String(lab).replace('\n', ' ')}</text>`;
+    else String(lab).split('\n').forEach((wd, k) => s += `<text x="${cx}" y="${H - padB + 19 + k*15}" text-anchor="middle" font-size="13.5" fill="#1E2433">${wd}</text>`);
+  });
+  s += '</svg>';
+  if (series.length > 1) s += '<div class="legend">' + series.map(se => `<span><i style="background:${se.color}"></i>${se.name}</span>`).join('') + '</div>';
+  document.getElementById(id).innerHTML = s;
+}
+function lineChart(id, xs, series, o = {}) {
+  const W = cw(id, o.w || 800), H = o.h || 290, padL = 52, padR = o.right ? 54 : 16, padT = 18, padB = 36;
+  const left = series.filter(s => !s.right), right = series.filter(s => s.right);
+  const rng = arr => { const v = arr.flatMap(s => s.values); let mx = Math.max(...v), mn = Math.min(...v); const sp = (mx - mn) || 1; return [mn - sp*0.12, mx + sp*0.12]; };
+  const [lmin, lmax] = rng(left), [rmin, rmax] = right.length ? rng(right) : [0, 1];
+  const hasBars = series.some(s => s.bars);
+  const x = i => hasBars ? padL + (i + 0.5)*(W - padL - padR)/xs.length : padL + i*(W - padL - padR)/(xs.length - 1);
+  const yl = v => padT + (lmax - v)/(lmax - lmin)*(H - padT - padB), yr = v => padT + (rmax - v)/(rmax - rmin)*(H - padT - padB);
+  let s = svgEl(W, H);
+  for (let k = 0; k <= 4; k++) { const v = lmin + (lmax - lmin)*k/4; s += `<line x1="${padL}" x2="${W-padR}" y1="${yl(v)}" y2="${yl(v)}" stroke="#EEF1F5"/><text x="${padL-6}" y="${yl(v)+4}" font-size="11" text-anchor="end" fill="#5B6472">${o.fl ? o.fl(v) : fmt(v, 0)}</text>`;
+    if (right.length) { const rv = rmin + (rmax - rmin)*k/4; s += `<text x="${W-padR+6}" y="${yr(rv)+4}" font-size="11" fill="#5B6472">${o.fr ? o.fr(rv) : fmt(rv, 0)}</text>`; } }
+  xs.forEach((t, i) => s += `<text x="${x(i)}" y="${H-10}" font-size="${W < 500 ? 11 : 13}" text-anchor="middle" fill="#1E2433">${W < 500 ? t.slice(0, 3) : t}</text>`);
+  series.forEach(se => {
+    const y = se.right ? yr : yl;
+    if (se.bars) { const bw = (W - padL - padR)/xs.length*0.5; se.values.forEach((v, i) => s += `<rect x="${x(i) - bw/2}" y="${y(v)}" width="${bw}" height="${H - padB - y(v)}" fill="${se.color}" opacity="0.85" rx="0"><title>${se.name}, ${xs[i]}: ${fmt(v, 1)}</title></rect>`); return; }
+    s += `<polyline fill="none" stroke="${se.color}" stroke-width="3" ${se.dash ? 'stroke-dasharray="6 5"' : ''} points="${se.values.map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>`;
+    se.values.forEach((v, i) => s += `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${se.color}"><title>${se.name}, ${xs[i]}: ${fmt(v, 1)}</title></circle>`);
+  });
+  s += '</svg><div class="legend">' + series.map(se => `<span><i style="background:${se.color}"></i>${se.name}${se.right ? ' (right axis)' : ''}</span>`).join('') + '</div>';
+  document.getElementById(id).innerHTML = s;
+}
+function scatter(id, pts, o) {
+  const W = cw(id, 800), H = W < 500 ? 300 : 350, padL = 56, padR = 24, padT = 20, padB = 48;
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  let x0 = Math.min(0, ...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const sx = (x1 - x0) || 1, sy = (y1 - y0) || 1; x0 -= sx*0.15; x1 += sx*0.15; y0 -= sy*0.2; y1 += sy*0.2;
+  const X = v => padL + (v - x0)/(x1 - x0)*(W - padL - padR), Y = v => padT + (y1 - v)/(y1 - y0)*(H - padT - padB);
+  const rmax = Math.max(...pts.map(p => p.size));
+  let s = svgEl(W, H);
+  for (let k = 0; k <= 4; k++) { const v = y0 + (y1 - y0)*k/4, u = x0 + (x1 - x0)*k/4;
+    s += `<line x1="${padL}" x2="${W-padR}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEF1F5"/><text x="${padL-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="#5B6472">${o.fy(v)}</text>`;
+    s += `<text x="${X(u)}" y="${H-24}" font-size="11" text-anchor="middle" fill="#5B6472">${o.fx(u)}</text>`; }
+  if (x0 < 0 && x1 > 0) s += `<line x1="${X(0)}" x2="${X(0)}" y1="${padT}" y2="${H-padB}" stroke="#9AA3AE" stroke-dasharray="4 4"/>`;
+  s += `<text x="${(padL + W - padR)/2}" y="${H-4}" font-size="12.5" font-weight="600" text-anchor="middle" fill="#312E81">${o.xl}</text>`;
+  s += `<text x="14" y="${(padT + H - padB)/2}" font-size="12.5" font-weight="600" text-anchor="middle" fill="#312E81" transform="rotate(-90 14 ${(padT + H - padB)/2})">${o.yl}</text>`;
+  pts.forEach(p => { const r = (W < 500 ? 8 : 10) + (W < 500 ? 16 : 26)*Math.sqrt(p.size/rmax);
+    s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${r}" fill="${p.color}" fill-opacity="0.75" stroke="#fff" stroke-width="2"><title>${p.label}</title></circle>`;
+    s += `<text x="${X(p.x)}" y="${Y(p.y) + 4}" font-size="12.5" font-weight="700" text-anchor="middle" fill="#fff">${p.short}</text>`; });
+  s += '</svg><div class="legend"><span>Bubble size = actual revenue</span></div>';
+  document.getElementById(id).innerHTML = s;
+}
+function waterfall(id, startLbl, start, steps, endLbl, end) {
+  const W = cw(id, 1100), H = 340, padT = 30, padR = 12;
+  const narrow = W / (steps.length + 2) < 90, padL = narrow ? 46 : 12, padB = narrow ? 84 : 48, fs = narrow ? 10.5 : 14;
+  const items = [[startLbl, start, 't'], ...steps.map(s => [s[0], s[1], 's']), [endLbl, end, 't']];
+  let lo = 0, hi = Math.max(start, end), run = start;
+  steps.forEach(s => { run += s[1]; hi = Math.max(hi, run, run - s[1]); lo = Math.min(lo, run); }); hi *= 1.12;
+  const y = v => padT + (hi - v)/(hi - lo)*(H - padT - padB), gw = (W - padL - padR)/items.length, bw = gw*0.6;
+  let s = svgEl(W, H); run = 0;
+  items.forEach((it, i) => {
+    const x = padL + gw*i + (gw - bw)/2; let a, b, col;
+    if (it[2] === 't') { a = 0; b = it[1]; col = C.navy; run = it[1]; } else { a = run; b = run + it[1]; run = b; col = it[1] >= 0 ? C.green : C.red; }
+    const top = y(Math.max(a, b));
+    s += `<rect x="${x}" y="${top}" width="${bw}" height="${Math.max(Math.abs(y(a) - y(b)), 1)}" fill="${col}" rx="0"/>`;
+    if (i < items.length - 1) s += `<line x1="${x + bw}" x2="${x + gw}" y1="${y(run)}" y2="${y(run)}" stroke="#9AA3AE" stroke-dasharray="3 3"/>`;
+    s += `<text x="${x + bw/2}" y="${top - 7}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#1E2433">${it[2] === 't' ? fmt(it[1], narrow ? 0 : 1) : (it[1] >= 0 ? '+' : '') + fmt(it[1], narrow ? 0 : 1)}</text>`;
+    s += narrow ? `<text x="${x + bw/2}" y="${H - padB + 14}" text-anchor="end" font-size="12.5" fill="#1E2433" transform="rotate(-40 ${x + bw/2} ${H - padB + 14})">${it[0]}</text>` : `<text x="${x + bw/2}" y="${H - padB + 21}" text-anchor="middle" font-size="14" fill="#1E2433">${it[0]}</text>`;
+  });
+  s += `<line x1="${padL}" x2="${W-padR}" y1="${y(0)}" y2="${y(0)}" stroke="#9AA3AE"/></svg><div class="legend"><span><i style="background:${C.navy}"></i>Start and end</span><span><i style="background:${C.green}"></i>Raises profit</span><span><i style="background:${C.red}"></i>Lowers profit</span></div>`;
+  document.getElementById(id).innerHTML = s;
+}
+const corr = (a, b) => { const n = a.length, ma = sum(a, x => x)/n, mb = sum(b, x => x)/n; let c = 0, va = 0, vb = 0; for (let i = 0; i < n; i++) { c += (a[i]-ma)*(b[i]-mb); va += (a[i]-ma)**2; vb += (b[i]-mb)**2; } return c / Math.sqrt(va*vb); };
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); document.getElementById(b.dataset.t).classList.add('active');
+  window.scrollTo(0, 0); renderAll();
+});
+
+/* ---------- 1 start ---------- */
+function renderStart() {
+  const {P, A} = M;
+  document.getElementById('bigQ').innerHTML = `Revenue was <span style="color:#86EFAC">${((A.rev/P.rev - 1)*100).toFixed(1)}%</span> above plan, but EBITDA was <span style="color:#FECACA">${((1 - A.ebitda/P.ebitda)*100).toFixed(1)}%</span> below plan. Why?`;
+  barChart('startChart', ['Revenue', 'Units', 'EBITDA'], [{name: 'Plan', values: [100, 100, 100], color: C.blue}, {name: 'Actual', values: [A.rev/P.rev*100, A.units/P.units*100, A.ebitda/P.ebitda*100], color: C.navy}], {w: 460, h: 220, fmt: v => v.toFixed(0)});
+  const hv = LS.find(x => x.l === 'L3'), others = LS.filter(x => x.l !== 'L3');
+  const ocm = sum(others, x => x.acm*x.ar)/sum(others, x => x.ar);
+  const verdict = v => { const neg = [M.volume, M.material, M.conversion, M.fixedEff].sort((a, b) => a - b)[0];
+    if (v === neg) return '<span class="chip main">Main cause</span>'; if (v > 0) return '<span class="chip offset">Helped, partly offsets</span>';
+    return Math.abs(v) > 50 ? '<span class="chip contrib">Adds to the fall</span>' : '<span class="chip small">Small effect</span>'; };
+  const H = [
+    ['Fewer units sold (volume)', 'Plan units vs actual units', 'If true: units well below plan', `Units ${pct(A.units/P.units - 1)} vs plan. Costs Rs ${fmt(-M.volume, 0)} lakh of profit.`, verdict(M.volume), 'summary', 'Tab 2'],
+    ['More low-margin products (mix)', 'Units growth by line vs margin by line', 'If true: the fastest-growing line has the lowest margin', `HVAC units ${pct(hv.au/hv.pu - 1)} at ${(hv.acm*100).toFixed(1)}% margin; other lines average ${(ocm*100).toFixed(1)}%. Adds Rs ${fmt(M.mix, 0)} lakh but lowers margin %.`, verdict(M.mix), 'explore', 'Tab 4, analysis A'],
+    ['Selling prices changed (price)', 'Price per unit, plan vs actual, by month', 'If true: prices up help profit; prices down hurt', `Prices rose from July on most lines. Worth +Rs ${fmt(M.price, 0)} lakh.`, verdict(M.price), 'explore', 'Tab 4, analysis B'],
+    ['Material cost rose faster than price', 'Material per unit vs price per unit; recovery %', 'If true: material % of revenue rises; recovery below 100%', `Material cost up Rs ${fmt(-M.material, 0)} lakh; only ${(M.recovery*100).toFixed(0)}% recovered through price.`, verdict(M.material), 'metal', 'Tab 7'],
+    ['Running costs rose (conversion and fixed)', 'Conversion per unit; freight and overtime vs HVAC volume', 'If true: costs climb as HVAC volume climbs', `Conversion cost up Rs ${fmt(-M.conversion, 0)} lakh; fixed costs up Rs ${fmt(-M.fixedEff, 0)} lakh, mostly freight and overtime.`, verdict(M.conversion + M.fixedEff), 'explore', 'Tab 4, analysis C']];
+  document.getElementById('hypTable').innerHTML = '<tr><th>Possible cause</th><th>Variables we compare</th><th>What we expect to see</th><th>What the data shows</th><th>Verdict</th><th>See it</th></tr>' +
+    H.map(h => `<tr><td><b>${h[0]}</b></td><td>${h[1]}</td><td>${h[2]}</td><td>${h[3]}</td><td>${h[4]}</td><td><span class="go" onclick="${h[5] === 'explore' ? `pickA('${h[6].slice(-1)}');` : ''}go('${h[5]}')">${h[6]}</span></td></tr>`).join('');
+}
+
+/* ---------- 2 summary ---------- */
+function renderSummary() {
+  const {P, A} = M;
+  const k = [['Revenue', P.rev, A.rev, 'lakh'], ['Units dispatched', P.units, A.units, 'units'], ['Contribution', P.contrib, A.contrib, 'lakh'], ['EBITDA', P.ebitda, A.ebitda, 'lakh'], ['EBITDA margin', P.margin, A.margin, 'pts']];
+  document.getElementById('kpis').innerHTML = k.map(([n, p, a, u]) => { const ch = u === 'pts' ? a - p : a/p - 1;
+    const val = u === 'pts' ? (a*100).toFixed(1) + '%' : (u === 'units' ? fmt(a, 0) : 'Rs ' + fmt(a));
+    const sub = u === 'pts' ? `${pp(ch)} vs plan ${(p*100).toFixed(1)}%` : `${pct(ch)} vs plan ${u === 'units' ? fmt(p, 0) : fmt(p)}`;
+    return `<div class="card kpi"><div class="lab">${n}${u === 'lakh' ? ' (Rs lakh)' : ''}</div><div class="val">${val}</div><div class="chg ${cls(ch)}">${sub}</div></div>`; }).join('');
+  document.getElementById('sumStory').innerHTML = `Revenue <span class="pos">${pct(A.rev/P.rev - 1)}</span>, but units <span class="neg">${pct(A.units/P.units - 1)}</span>, material cost <span class="neg">${pct(A.mat/P.mat - 1)}</span>, contribution <span class="neg">${pct(A.contrib/P.contrib - 1)}</span> and EBITDA <span class="neg">${pct(A.ebitda/P.ebitda - 1)}</span>. Costs grew faster than revenue.`;
+  const rows = [['Revenue', P.rev, A.rev], ['Material cost', P.mat, A.mat], ['Conversion cost', P.conv, A.conv], ['Contribution', P.contrib, A.contrib, 1], ['Fixed costs', P.fixed, A.fixed], ['EBITDA', P.ebitda, A.ebitda, 1]];
+  let t = '<table><tr><th>Measure</th><th>Plan</th><th>Actual</th><th>Variance</th><th>Variance %</th></tr>';
+  rows.forEach(([n, p, a, tot]) => { const g = (n.includes('cost') ? -1 : 1)*(a - p); t += `<tr class="${tot ? 'total' : ''}"><td>${n}</td><td>${fmt(p)}</td><td>${fmt(a)}</td><td class="${cls(g)}">${fmt(a - p)}</td><td class="${cls(g)}">${pct(a/p - 1)}</td></tr>`; });
+  t += `<tr><td>EBITDA margin</td><td>${(P.margin*100).toFixed(1)}%</td><td>${(A.margin*100).toFixed(1)}%</td><td class="neg">${pp(A.margin - P.margin)}</td><td></td></tr><tr><td>Units</td><td>${fmt(P.units, 0)}</td><td>${fmt(A.units, 0)}</td><td class="${cls(A.units - P.units)}">${fmt(A.units - P.units, 0)}</td><td class="${cls(A.units - P.units)}">${pct(A.units/P.units - 1)}</td></tr></table>`;
+  document.getElementById('sumTable').innerHTML = t;
+  const v = [A.rev/P.rev - 1, A.units/P.units - 1, A.mat/P.mat - 1, A.conv/P.conv - 1, A.contrib/P.contrib - 1, A.fixed/P.fixed - 1, A.ebitda/P.ebitda - 1].map(x => x*100), good = [1, 1, -1, -1, 1, -1, 1];
+  barChart('sumChart', ['Revenue', 'Units', 'Material\ncost', 'Conversion\ncost', 'Contribution', 'Fixed\ncosts', 'EBITDA'], [{name: 'Change', values: v, colorFn: (x, i) => x*good[i] >= 0 ? C.green : C.red}], {fmt: x => (x > 0 ? '+' : '') + x.toFixed(1) + '%'});
+}
+
+/* ---------- 3 driver tree ---------- */
+const TG = [['vol', 'Total volume', 'Fewer units sold overall, same mix'], ['mix', 'Product mix', 'More HVAC, fewer radiators and condensers'], ['price', 'Selling prices', 'Price increases billed from July'],
+  ['mat', 'Material cost per unit', 'Aluminium and bought-out parts'], ['conv', 'Conversion cost per unit', 'Labour, power, consumables'], ['fix', 'Fixed costs', 'Premium freight, overtime, other']];
+const ON = {vol: false, mix: false, price: false, mat: false, conv: false, fix: false};
+const ILL = [['rev8', 'Revenue +8%, contribution only +1%', 'Prices +8%, material +11.55% per unit'], ['pass100', 'Metal +6%, fully passed on', 'Rupee contribution protected, margin % falls'], ['pass43', 'Metal +6%, 43% passed on', 'Like the case: part of the rise is absorbed']];
+let mode = 'real', ill = 'rev8';
+function scen() {
+  let rev = 0, mat = 0, conv = 0, units = 0, hv = 0; const ratio = M.A.units/M.P.units;
+  D.rows.forEach(r => {
+    let u, p, m, c;
+    if (mode === 'real') {
+      u = ON.vol && ON.mix ? r.au : ON.vol ? r.pu*ratio : ON.mix ? r.au/ratio : r.pu;
+      p = ON.price ? r.ap : r.pp; m = ON.mat ? r.am : r.pm; c = ON.conv ? r.ac : r.pc;
+    } else {
+      u = r.pu; c = r.pc;
+      const dm = ill === 'rev8' ? 0.1155 : 0.06; m = r.pm*(1 + dm);
+      p = ill === 'rev8' ? r.pp*1.08 : r.pp + (ill === 'pass100' ? 1 : 0.43)*(m - r.pm);
+    }
+    rev += u*p; mat += u*m; conv += u*c; units += u; if (r.l === 'L3') hv += u;
+  });
+  const X = {rev: rev/LAKH, mat: mat/LAKH, conv: conv/LAKH, units, hv: hv/units, fixed: mode === 'real' && ON.fix ? M.A.fixed : M.P.fixed};
+  X.contrib = X.rev - X.mat - X.conv; X.ebitda = X.contrib - X.fixed; X.cm = X.contrib/X.rev; X.margin = X.ebitda/X.rev; X.avgp = rev/units; return X;
+}
+function buildTree() {
+  document.getElementById('toggles').innerHTML = TG.map(([k, n, h]) => `<button class="tg" id="tg-${k}" onclick="ON['${k}']=!ON['${k}'];renderTree()"><span class="sw"></span><b>${n}</b><span>${h}</span></button>`).join('') +
+    `<button class="tg" onclick="Object.keys(ON).forEach(k=>ON[k]=true);renderTree()"><b>Switch all on</b><span>Gives exactly the actual result</span></button><button class="tg" onclick="Object.keys(ON).forEach(k=>ON[k]=false);renderTree()"><b>Switch all off</b><span>Back to plan</span></button>`;
+  document.getElementById('ills').innerHTML = ILL.map(([k, n, h]) => `<button class="tg" id="il-${k}" onclick="ill='${k}';renderTree()"><span class="sw"></span><b>${n}</b><span>${h}</span></button>`).join('');
+  document.querySelectorAll('#treeMode button').forEach(b => b.onclick = () => { mode = b.dataset.m; document.querySelectorAll('#treeMode button').forEach(x => x.classList.toggle('on', x === b));
+    document.getElementById('realBox').style.display = mode === 'real' ? '' : 'none'; document.getElementById('illBox').style.display = mode === 'ill' ? '' : 'none'; renderTree(); });
+}
+function node(id, title, f, p, s, a, kind = 'lakh', inv = false) {
+  const ch = kind === 'pp' ? s - p : s/p - 1, chA = kind === 'pp' ? a - p : a/p - 1, good = inv ? -ch : ch;
+  const show = v => kind === 'lakh' ? fmt(v) : kind === 'units' ? fmt(v, 0) : kind === 'rs' ? 'Rs ' + fmt(v, 0) : (v*100).toFixed(1) + '%';
+  const tx = v => kind === 'pp' ? pp(v) : pct(v);
+  const flat = Math.abs(ch) < 0.0005;
+  document.getElementById(id).innerHTML = `<div class="nt">${title}</div><div class="nf">${f}</div><div class="nv"><span>Plan</span><b>${show(p)}</b></div><div class="nv"><span>This view</span><b>${show(s)}</b></div>
+    <div class="nc ${flat ? 'flat' : good > 0 ? 'pos' : 'neg'}" style="background:${flat ? '#F1F5F9' : good > 0 ? '#DCFCE7' : '#FEE2E2'}">${tx(ch)}</div><div class="ncase">Actual: ${show(a)} (${tx(chA)})</div>`;
+}
+function renderTree() {
+  TG.forEach(([k]) => document.getElementById('tg-' + k).classList.toggle('on', ON[k]));
+  ILL.forEach(([k]) => document.getElementById('il-' + k).classList.toggle('on', ill === k));
+  const P = M.P, A = M.A, X = scen();
+  const l3p = sum(D.rows.filter(r => r.l === 'L3'), r => r.pu)/P.units, l3a = sum(D.rows.filter(r => r.l === 'L3'), r => r.au)/A.units;
+  node('n-ebitda', 'EBITDA', 'Contribution - Fixed costs', P.ebitda, X.ebitda, A.ebitda);
+  node('n-contrib', 'Contribution', 'Revenue - Material - Conversion', P.contrib, X.contrib, A.contrib);
+  node('n-fixed', 'Fixed costs', 'Salaries, overheads, freight', P.fixed, X.fixed, A.fixed, 'lakh', true);
+  node('n-rev', 'Revenue', 'Units x Price x Mix', P.rev, X.rev, A.rev);
+  node('n-mat', 'Material', 'Units x material per unit', P.mat, X.mat, A.mat, 'lakh', true);
+  node('n-conv', 'Conversion', 'Units x conversion per unit', P.conv, X.conv, A.conv, 'lakh', true);
+  node('n-units', 'Units', 'All lines', P.units, X.units, A.units, 'units');
+  node('n-price', 'Average price', 'Revenue / units, Rs', P.rev*LAKH/P.units, X.avgp, A.rev*LAKH/A.units, 'rs');
+  node('n-mix', 'HVAC share of units', 'L3 units / all units', l3p, X.hv, l3a, 'pp');
+  const r = X.rev/P.rev - 1, c = X.contrib/P.contrib - 1, e = X.ebitda/P.ebitda - 1;
+  const on = TG.filter(([k]) => ON[k]).map(t => t[1].toLowerCase());
+  const lead = mode === 'ill' ? ILL.find(x => x[0] === ill)[1] + ': ' : (on.length ? `With ${on.join(', ')} switched on: ` : 'Nothing switched on yet, so this is the plan: ');
+  document.getElementById('treeStory').innerHTML = `${lead}revenue <span class="${cls(r)}">${pct(r)}</span>, contribution <span class="${cls(c)}">${pct(c)}</span>, EBITDA <span class="${cls(e)}">${pct(e)}</span> (Rs ${fmt(X.ebitda)} lakh). Contribution margin ${(P.cm*100).toFixed(1)}% to ${(X.cm*100).toFixed(1)}%.`;
+  barChart('treeChart', ['Revenue', 'Contribution', 'EBITDA'], [{name: 'This view', values: [r, c, e].map(v => v*100), color: C.navy}, {name: 'Actual', values: [A.rev/P.rev - 1, A.contrib/P.contrib - 1, A.ebitda/P.ebitda - 1].map(v => v*100), color: C.grey}], {fmt: x => (x > 0 ? '+' : '') + x.toFixed(1) + '%'});
+  barChart('treeMargin', ['Contribution margin', 'EBITDA margin'], [{name: 'Plan', values: [P.cm*100, P.margin*100], color: C.blue}, {name: 'This view', values: [X.cm*100, X.margin*100], color: C.navy}, {name: 'Actual', values: [A.cm*100, A.margin*100], color: C.grey}], {fmt: x => x.toFixed(1) + '%'});
+  drawTreeLines();
+}
+function drawTreeLines() {
+  const wrap = document.getElementById('treeCard'), svg = document.getElementById('treeLines'); if (!wrap.offsetParent) return;
+  const R = wrap.getBoundingClientRect(); svg.setAttribute('viewBox', `0 0 ${R.width} ${R.height}`);
+  const pos = id => { const b = document.getElementById(id).getBoundingClientRect(); return {x: b.left - R.left + b.width/2, top: b.top - R.top, bot: b.bottom - R.top}; };
+  svg.innerHTML = [['n-ebitda', 'n-contrib'], ['n-ebitda', 'n-fixed'], ['n-contrib', 'n-rev'], ['n-contrib', 'n-mat'], ['n-contrib', 'n-conv'], ['n-rev', 'n-units'], ['n-rev', 'n-price'], ['n-rev', 'n-mix']]
+    .map(([a, b]) => { const p = pos(a), q = pos(b), my = (p.bot + q.top)/2; return `<path d="M${p.x},${p.bot} C${p.x},${my} ${q.x},${my} ${q.x},${q.top}" fill="none" stroke="#B9C1CC" stroke-width="2"/>`; }).join('');
+}
+
+
+/* ---------- 4 explore ---------- */
+const lineOpts = (id, all = true) => `<select id="${id}" onchange="renderA()">${all ? '<option value="all">All lines</option>' : ''}${Object.entries(LINES).map(([k, v]) => `<option value="${k}" ${!all && k === 'L3' ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+const monthAgg = (rows, f) => MONTHS.map(m => sum(rows.filter(r => r.m === m), f));
+const AN = {
+  A: {t: 'Growth vs margin by line', s: 'Tests the mix explanation', opts: () => `<label>Vertical axis</label><select id="oA" onchange="renderA()"><option value="acm">Actual contribution margin %</option><option value="pcm">Plan contribution margin %</option><option value="dcm">Change in margin (points)</option></select>`,
+    draw() { const y = document.getElementById('oA').value;
+      scatter('aChart', LS.map(x => ({x: (x.au/x.pu - 1)*100, y: y === 'dcm' ? (x.acm - x.pcm)*100 : x[y]*100, size: x.ar, short: x.l, label: `${x.name}: units ${pct(x.au/x.pu - 1)}, margin ${(x[y === 'dcm' ? 'acm' : y]*100).toFixed(1)}%`, color: x.l === 'L3' ? C.red : C.navy})),
+        {xl: 'Units change vs plan, %', yl: y === 'dcm' ? 'Change in margin, points' : 'Contribution margin, %', fx: v => v.toFixed(0) + '%', fy: v => v.toFixed(1)});
+      const hv = LS.find(x => x.l === 'L3');
+      return [`If the line growing fastest has the lowest margin, total revenue rises faster than total profit. This chart puts growth and margin side by side for each line.`,
+        `A bubble far to the right and low down: fast growth, low margin. Big bubbles carry more weight.`,
+        `L3 HVAC grew ${pct(hv.au/hv.pu - 1)} with a margin of ${(hv.acm*100).toFixed(1)}%, the lowest of all lines. The high-margin Customer A lines shrank. Every line also lost about 3 points of margin.`]; }},
+  B: {t: 'Price vs material cost over time', s: 'Tests whether prices kept pace with costs', opts: () => `<label>Line</label>${lineOpts('oB1')}<label>View</label><select id="oB2" onchange="renderA()"><option value="idx">Index (plan = 100)</option><option value="rs">Rs per unit</option></select>`,
+    draw() { const l = document.getElementById('oB1').value, v = document.getElementById('oB2').value, rr = l === 'all' ? D.rows : D.rows.filter(r => r.l === l);
+      const pr = monthAgg(rr, r => r.au*r.ap), mt = monthAgg(rr, r => r.au*r.am), u = monthAgg(rr, r => r.au), ppr = monthAgg(rr, r => r.au*r.pp), pmt = monthAgg(rr, r => r.au*r.pm);
+      const pu = pr.map((x, i) => x/u[i]), mu = mt.map((x, i) => x/u[i]), ppu = ppr.map((x, i) => x/u[i]), pmu = pmt.map((x, i) => x/u[i]);
+      if (v === 'idx') lineChart('aChart', MONTHS, [{name: 'Price per unit (plan = 100)', values: pu.map((x, i) => x/ppu[i]*100), color: C.green}, {name: 'Material per unit (plan = 100)', values: mu.map((x, i) => x/pmu[i]*100), color: C.red}, {name: 'Plan', values: MONTHS.map(() => 100), color: C.grey, dash: true}], {fl: x => x.toFixed(1)});
+      else lineChart('aChart', MONTHS, [{name: 'Actual price per unit, Rs', values: pu, color: C.green}, {name: 'Actual material per unit, Rs', values: mu, color: C.red, right: true}], {fl: x => fmt(x, 0), fr: x => fmt(x, 0), right: true});
+      const jump = (pu[3]/ppu[3] - 1)*100, mt0 = (mu[0]/pmu[0] - 1)*100, mt5 = (mu[5]/pmu[5] - 1)*100;
+      return [`Material cost rises first; the customer price increase comes later and is often smaller. Seeing both over time shows the gap and the delay.`,
+        `Where the red line (cost) sits above the green line (price), the business absorbs the difference. Look at the months before prices move.`,
+        `Material per unit was ${mt0.toFixed(1)}% above plan from April and ${mt5.toFixed(1)}% by September. Prices stayed at plan until June and rose only ${jump.toFixed(1)}% from July${l === 'L5' ? '; the aftermarket line got no price increase at all' : ''}.`]; }},
+  C: {t: 'HVAC volume vs freight and overtime', s: 'Tests whether running costs rise with HVAC growth', opts: () => `<label>Units</label><select id="oC1" onchange="renderA()"><option value="L3">HVAC (L3) units</option><option value="all">All units</option></select><label>Cost</label><select id="oC2" onchange="renderA()"><option value="both">Freight + overtime</option><option value="freight">Premium freight</option><option value="ot">Overtime</option></select>`,
+    draw() { const u = document.getElementById('oC1').value, k = document.getElementById('oC2').value;
+      const units = monthAgg(u === 'L3' ? D.rows.filter(r => r.l === 'L3') : D.rows, r => r.au), cost = D.fixed.map(f => (k === 'both' ? f.freight + f.ot : f[k])/LAKH);
+      lineChart('aChart', MONTHS, [{name: (k === 'both' ? 'Freight + overtime' : k === 'ot' ? 'Overtime' : 'Premium freight') + ', Rs lakh', values: cost, color: C.amber, bars: true}, {name: u === 'L3' ? 'HVAC units' : 'All units', values: units, color: C.navy, right: true}], {fl: x => fmt(x, 1), fr: x => fmt(x, 0), right: true});
+      const rr = corr(units, cost);
+      return [`Plant heads said overtime and air freight were the price of meeting SUV orders. If so, these costs should rise month by month with HVAC volume.`,
+        `Bars and line climbing together. The correlation number (from -1 to +1) shows how closely they move: near +1 means they rise together.`,
+        `Correlation between ${u === 'L3' ? 'HVAC' : 'total'} units and ${k === 'both' ? 'freight + overtime' : k === 'ot' ? 'overtime' : 'premium freight'}: <strong>${rr.toFixed(2)}</strong>. Freight and overtime grew from Rs 7 lakh in April to Rs 23 lakh in September. Moving together is a strong hint, not proof of cause.`]; }},
+  D: {t: 'Revenue vs profit, month by month', s: 'Shows when the gap opened', opts: () => `<label>Compare</label><select id="oD" onchange="renderA()"><option value="ebitda">Revenue and EBITDA</option><option value="contrib">Revenue and contribution</option><option value="units">Units and EBITDA</option></select>`,
+    draw() { const v = document.getElementById('oD').value;
+      const revA = monthAgg(D.rows, r => r.au*r.ap), revP = monthAgg(D.rows, r => r.pu*r.pp), uA = monthAgg(D.rows, r => r.au), uP = monthAgg(D.rows, r => r.pu);
+      const cA = monthAgg(D.rows, r => r.au*(r.ap - r.am - r.ac)), cP = monthAgg(D.rows, r => r.pu*(r.pp - r.pm - r.pc));
+      const eA = cA.map((x, i) => x - (D.fixed[i].freight + D.fixed[i].ot + D.fixed[i].other)), eP = cP.map((x, i) => x - D.fixed[i].plan);
+      const first = v === 'units' ? uA.map((x, i) => x/uP[i]*100) : revA.map((x, i) => x/revP[i]*100), second = v === 'contrib' ? cA.map((x, i) => x/cP[i]*100) : eA.map((x, i) => x/eP[i]*100);
+      lineChart('aChart', MONTHS, [{name: (v === 'units' ? 'Units' : 'Revenue') + ', actual as % of plan', values: first, color: C.green}, {name: (v === 'contrib' ? 'Contribution' : 'EBITDA') + ', actual as % of plan', values: second, color: C.red}, {name: 'Plan = 100', values: MONTHS.map(() => 100), color: C.grey, dash: true}], {fl: x => x.toFixed(0)});
+      return [`Totals for six months hide timing. Showing each month as a % of its plan reveals when revenue and profit started to move apart.`,
+        `A widening gap between the two lines. Above 100 is better than plan, below 100 is worse.`,
+        `Revenue stayed above plan every month, while ${v === 'contrib' ? 'contribution' : 'EBITDA'} stayed well below. The gap is widest in ${MONTHS[second.indexOf(Math.min(...second))]}, before the July price increases partly closed it.`]; }},
+  E: {t: 'Where each rupee of price goes', s: 'Shows the margin squeeze per unit', opts: () => `<label>Line</label>${lineOpts('oE', false)}`,
+    draw() { const l = document.getElementById('oE').value, rr = D.rows.filter(r => r.l === l), pu = sum(rr, r => r.pu), au = sum(rr, r => r.au);
+      const p = [sum(rr, r => r.pu*r.pp)/pu, sum(rr, r => r.pu*r.pm)/pu, sum(rr, r => r.pu*r.pc)/pu], a = [sum(rr, r => r.au*r.ap)/au, sum(rr, r => r.au*r.am)/au, sum(rr, r => r.au*r.ac)/au];
+      const pc = p[0] - p[1] - p[2], ac = a[0] - a[1] - a[2];
+      barChart('aChart', ['Price', 'Material', 'Conversion', 'Contribution'], [{name: 'Plan, Rs per unit', values: [p[0], p[1], p[2], pc], color: C.blue}, {name: 'Actual, Rs per unit', values: [a[0], a[1], a[2], ac], color: C.navy}], {w: 800, h: 300, fmt: x => fmt(x, 0)});
+      return [`Revenue per unit is split between material, conversion and what is left (contribution). If costs per unit rise more than price, the part left shrinks even when revenue grows.`,
+        `Compare the last pair of bars: contribution per unit, plan vs actual.`,
+        `${LINES[l]}: price per unit ${pct(a[0]/p[0] - 1)}, material ${pct(a[1]/p[1] - 1)}, contribution per unit ${pct(ac/pc - 1)} (Rs ${fmt(pc, 0)} to Rs ${fmt(ac, 0)}).`]; }}
+};
+let curA = 'A';
+function pickA(k) { curA = k; document.querySelectorAll('#alist button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); document.getElementById('aTitle').textContent = 'Analysis ' + k + '. ' + AN[k].t; document.getElementById('aOpts').innerHTML = AN[k].opts(); renderA(); }
+function renderA() { const [w, l, r] = AN[curA].draw(); document.getElementById('aWhy').innerHTML = w; document.getElementById('aLook').innerHTML = l; document.getElementById('aRes').innerHTML = r; }
+function buildExplore() { document.getElementById('alist').innerHTML = Object.entries(AN).map(([k, a]) => `<button data-k="${k}" onclick="pickA('${k}')"><b>${k}. ${a.t}</b><span>${a.s}</span></button>`).join(''); pickA('A'); }
+
+/* ---------- 5 lines ---------- */
+function renderLines() {
+  let t = '<table><tr><th>Line</th><th>Plan units</th><th>Actual units</th><th>Units change</th><th>Plan revenue</th><th>Actual revenue</th><th>Plan CM %</th><th>Actual CM %</th><th>Share of revenue</th></tr>';
+  LS.forEach(x => t += `<tr><td>${x.name}</td><td>${fmt(x.pu, 0)}</td><td>${fmt(x.au, 0)}</td><td class="${cls(x.au/x.pu - 1)}">${pct(x.au/x.pu - 1)}</td><td>${fmt(x.pr)}</td><td>${fmt(x.ar)}</td><td>${(x.pcm*100).toFixed(1)}%</td><td class="neg">${(x.acm*100).toFixed(1)}%</td><td>${(x.share*100).toFixed(1)}%</td></tr>`);
+  t += `<tr class="total"><td>All lines</td><td>${fmt(M.P.units, 0)}</td><td>${fmt(M.A.units, 0)}</td><td class="neg">${pct(M.A.units/M.P.units - 1)}</td><td>${fmt(M.P.rev)}</td><td>${fmt(M.A.rev)}</td><td>${(M.P.cm*100).toFixed(1)}%</td><td>${(M.A.cm*100).toFixed(1)}%</td><td>100.0%</td></tr></table>`;
+  document.getElementById('lineTable').innerHTML = t;
+  const labs = LS.map(x => x.l);
+  barChart('lineUnits', labs, [{name: 'Units change', values: LS.map(x => (x.au/x.pu - 1)*100), colorFn: v => v >= 0 ? C.green : C.red}], {w: 420, fmt: x => (x > 0 ? '+' : '') + x.toFixed(1) + '%'});
+  barChart('lineCM', labs, [{name: 'Plan', values: LS.map(x => x.pcm*100), color: C.blue}, {name: 'Actual', values: LS.map(x => x.acm*100), color: C.navy}], {w: 420, fmt: x => x.toFixed(1) + '%'});
+  barChart('lineShare', labs, [{name: 'Share', values: LS.map(x => x.share*100), color: C.navy}], {w: 420, fmt: x => x.toFixed(1) + '%'});
+}
+
+/* ---------- 6 bridge ---------- */
+function renderBridge() {
+  const l = document.getElementById('bLine').value, all = l === 'all';
+  const t = all ? M : LS.find(x => x.l === l).t;
+  const steps = all ? [['Volume', t.volume], ['Mix', t.mix], ['Price', t.price], ['Material', t.material], ['Conversion', t.conversion], ['Fixed costs', t.fixedEff]] : [['Volume', t.volume], ['Price', t.price], ['Material', t.material], ['Conversion', t.conversion]];
+  const start = all ? t.P.ebitda : t.P.contrib, end = all ? t.A.ebitda : t.A.contrib, nm = all ? 'EBITDA' : 'contribution';
+  document.getElementById('bTitle').textContent = `Plan ${nm} to actual ${nm}, Rs lakh` + (all ? '' : ` (${LINES[l]})`);
+  document.getElementById('bNote').textContent = all ? '' : 'For one line we bridge contribution: fixed costs and mix belong to the plant as a whole.';
+  waterfall('bridgeChart', 'Plan ' + nm, start, steps, 'Actual ' + nm, end);
+  const desc = {Volume: 'Fewer or more units, at plan margins', Mix: 'Selling more of some lines and less of others', Price: 'Selling price changes on actual units', Material: 'Material cost per unit changes', Conversion: 'Labour and energy cost per unit changes', 'Fixed costs': 'Premium freight, overtime and other fixed costs'};
+  const chk = start + sum(steps, s => s[1]) - end;
+  let tb = `<table><tr><th>Bar</th><th>Rs lakh</th><th style="text-align:left">What it measures</th></tr><tr class="total"><td>Plan ${nm}</td><td>${fmt(start)}</td><td style="text-align:left">Starting point</td></tr>`;
+  steps.forEach(([n, v]) => tb += `<tr><td>${n}</td><td class="${cls(v)}">${(v >= 0 ? '+' : '') + fmt(v)}</td><td style="text-align:left;white-space:normal">${desc[n]}</td></tr>`);
+  tb += `<tr class="total"><td>Actual ${nm}</td><td>${fmt(end)}</td><td style="text-align:left">Plan plus all effects</td></tr><tr><td>Check (should be 0)</td><td class="pos">${fmt(Math.abs(chk) < 0.05 ? 0 : chk)}</td><td style="text-align:left">The bridge adds up</td></tr></table>`;
+  document.getElementById('bridgeTable').innerHTML = tb;
+  const rk = [...steps].sort((a, b) => a[1] - b[1]);
+  barChart('bridgeRank', rk.map(x => x[0]), [{name: 'Effect', values: rk.map(x => x[1]), colorFn: v => v >= 0 ? C.green : C.red}], {w: 520, fmt: x => (x > 0 ? '+' : '') + fmt(x, 0)});
+}
+
+/* ---------- 7 metal ---------- */
+let recSel = 'actual';
+function renderMetal() {
+  const inc = -M.material, rec = M.price, r = M.recovery;
+  document.getElementById('mInc').textContent = 'Rs ' + fmt(inc) + ' lakh'; document.getElementById('mRec').textContent = 'Rs ' + fmt(rec) + ' lakh';
+  const mp = document.getElementById('mPct'); mp.textContent = (r*100).toFixed(0) + '%'; mp.className = 'val neg';
+  barChart('recLine', LS.map(x => x.l), [{name: 'Recovery %', values: LS.map(x => (isFinite(x.rec) ? x.rec : 0)*100), colorFn: v => v >= 95 ? C.green : C.red}], {w: 520, fmt: x => x.toFixed(0) + '%'});
+  const mi = monthAgg(D.rows, x => x.au*(x.am - x.pm)/LAKH), pr = monthAgg(D.rows, x => x.au*(x.ap - x.pp)/LAKH);
+  barChart('recMonth', MONTHS, [{name: 'Material cost increase', values: mi, color: C.red}, {name: 'Recovered through price', values: pr, color: C.green}], {w: 620, fmt: x => fmt(x, 0)});
+  const opts = [['actual', `Actual (${(r*100).toFixed(0)}%)`, r], ['60', '60%', 0.6], ['80', '80%', 0.8], ['100', '100%', 1]];
+  document.getElementById('recSeg').innerHTML = opts.map(([k, n]) => `<button class="${recSel === k ? 'on' : ''}" onclick="recSel='${k}';renderMetal()">${n}</button>`).join('');
+  const x = opts.find(o => o[0] === recSel)[2], e = M.A.ebitda + (x - r)*inc, m = e/(M.A.rev + (x - r)*inc);
+  document.getElementById('recOut').innerHTML = `<div class="story" style="margin:4px 0 0">At ${(x*100).toFixed(0)}% recovery, EBITDA would be Rs ${fmt(e)} lakh (margin ${(m*100).toFixed(1)}%)${recSel === 'actual' ? ', which is the actual result.' : `, Rs ${fmt(e - M.A.ebitda)} lakh more than the actual.`} Plan EBITDA was Rs ${fmt(M.P.ebitda)} lakh.</div>`;
+  renderVerdicts();
+}
+const VSEL = {};
+function renderVerdicts() {
+  const v = [['Revenue vs plan', pct(M.A.rev/M.P.rev - 1), 'Misleading', 'Inflated by metal pass-through and HVAC mix; units are down.'], ['Units dispatched vs plan', pct(M.A.units/M.P.units - 1), 'Trust', 'Shows the real drop in units.'],
+    ['On-time delivery', '98.6%', 'Misleading', 'Met by paying for air freight and overtime.'], ['Metal increases billed', 'Rs ' + fmt(M.price) + ' lakh', 'Misleading', `Looks like success, but covers only about ${(M.recovery*100).toFixed(0)}% of the cost increase.`],
+    ['Material cost as % of revenue', (M.P.matPct*100).toFixed(1) + '% to ' + (M.A.matPct*100).toFixed(1) + '%', 'Trust', 'Shows the material squeeze directly.'], ['EBITDA margin', (M.P.margin*100).toFixed(1) + '% to ' + (M.A.margin*100).toFixed(1) + '%', 'Trust', 'The result that matters.']];
+  document.getElementById('verdicts').innerHTML = v.map(([n, val, ans, why], i) => { const s = VSEL[i], fb = s ? (s === ans ? `<span class="pos">Correct. ${why}</span>` : '<span class="neg">Think again: could this look good while profit falls?</span>') : '';
+    return `<div class="vcard"><div class="vt">${n}</div><div class="vv">${val}</div><div class="vbtns"><button class="${s === 'Trust' ? 'sel-t' : ''}" onclick="VSEL[${i}]='Trust';renderVerdicts()">Trust</button><button class="${s === 'Misleading' ? 'sel-m' : ''}" onclick="VSEL[${i}]='Misleading';renderVerdicts()">Misleading</button></div><div class="vfb">${fb}</div></div>`; }).join('');
+}
+
+/* ---------- 8 data ---------- */
+function renderData() {
+  const l = document.getElementById('fLine').value, m = document.getElementById('fMonth').value;
+  const rr = D.rows.filter(r => (l === 'all' || r.l === l) && (m === 'all' || r.m === m));
+  const F = [['pu', 'Plan units', 0], ['pp', 'Plan price', 0], ['pm', 'Plan material', 0], ['pc', 'Plan conversion', 0], ['au', 'Actual units', 0], ['ap', 'Actual price', 0], ['am', 'Actual material', 0], ['ac', 'Actual conversion', 0]];
+  let t = '<tr><th>Month</th><th style="text-align:left">Line</th><th style="text-align:left">Customer</th><th style="text-align:left">Product</th>' + F.map(f => `<th>${f[1]}</th>`).join('') + '</tr>';
+  rr.forEach(r => t += `<tr><td>${r.m}</td><td style="text-align:left">${r.l}</td><td style="text-align:left">${r.c}</td><td style="text-align:left">${r.p}</td>` + F.map(([k]) => `<td>${fmt(r[k], 0)}</td>`).join('') + '</tr>');
+  t += `<tr class="total"><td>Total units</td><td></td><td></td><td></td><td>${fmt(sum(rr, r => r.pu), 0)}</td><td></td><td></td><td></td><td>${fmt(sum(rr, r => r.au), 0)}</td><td></td><td></td><td></td></tr>`;
+  document.getElementById('dataTable').innerHTML = t;
+  let f = '<table><tr><th>Month</th><th>Plan fixed</th><th>Premium freight</th><th>Overtime</th><th>Other fixed</th><th>Actual total</th></tr>';
+  D.fixed.forEach(x => f += `<tr><td>${x.m}</td><td>${fmt(x.plan/LAKH)}</td><td>${fmt(x.freight/LAKH)}</td><td>${fmt(x.ot/LAKH)}</td><td>${fmt(x.other/LAKH)}</td><td>${fmt((x.freight + x.ot + x.other)/LAKH)}</td></tr>`);
+  f += `<tr class="total"><td>Total</td><td>${fmt(M.P.fixed)}</td><td>${fmt(sum(D.fixed, x => x.freight)/LAKH)}</td><td>${fmt(sum(D.fixed, x => x.ot)/LAKH)}</td><td>${fmt(sum(D.fixed, x => x.other)/LAKH)}</td><td>${fmt(M.A.fixed)}</td></tr></table>`;
+  document.getElementById('fixedTable').innerHTML = f;
+}
+
+/* ---------- init ---------- */
+const lineOptions = '<option value="all">All lines</option>' + Object.entries(LINES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+document.getElementById('bLine').innerHTML = lineOptions; document.getElementById('fLine').innerHTML = lineOptions;
+document.getElementById('fMonth').innerHTML = '<option value="all">All months</option>' + MONTHS.map(m => `<option value="${m}">${m}</option>`).join('');
+function renderAll() { renderStart(); renderSummary(); renderTree(); renderA(); renderLines(); renderBridge(); renderMetal(); }
+buildTree(); buildExplore(); renderAll(); renderData();
+let rsz; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(renderAll, 150); });
+</script>
+</body>
+</html>

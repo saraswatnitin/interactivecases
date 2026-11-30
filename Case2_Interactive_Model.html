@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case 2: Forecast Missed, Warehouse Full | Interactive Model</title>
+<style>
+:root{--navy:#134E4A;--ink:#1E2433;--muted:#556070;--line:#C9D2DE;--bg:#F3F8F7;--green:#15803D;--greenL:#DCFCE7;--red:#DC2626;--redL:#FEE2E2;--amber:#B45309;--amberL:#FEF3C7;--blue:#0284C7;--blueL:#DBEAFE;--purple:#F97316;--purpleL:#EDE9FE;--teal:#0F766E;--tealL:#CCFBF1;--grey:#8A93A0}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Segoe UI",Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:16.5px;line-height:1.5}
+header{background:linear-gradient(90deg,#115E59 0%,#0F766E 45%,#0891B2 100%);color:#fff;padding:20px 28px 0}
+header h1{margin:0;font-size:27px}
+header p{margin:4px 0 14px;color:#CCFBF1;font-size:15px}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+nav button{flex:0 0 auto;background:transparent;border:0;color:#CCFBF1;padding:11px 15px;font-size:15.5px;font-weight:600;cursor:pointer;border-radius:0}
+nav button.active{background:var(--bg);color:var(--navy);border-top:4px solid #F97316}
+main{padding:24px 28px 44px;max-width:1340px;margin:0 auto}
+.panel{display:none}.panel.active{display:block}
+h2{font-size:24px;color:var(--navy);margin:0 0 6px}
+h3{margin:0 0 10px;font-size:17.5px;color:var(--navy)}
+.lead{color:var(--muted);margin:0 0 16px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:0;padding:18px 20px;box-shadow:0 2px 6px rgba(30,36,51,.06)}
+.kpi{border-top:5px solid var(--blue)}
+.g5 .kpi:nth-child(1){border-top-color:#0284C7}.g5 .kpi:nth-child(2){border-top-color:#F97316}.g5 .kpi:nth-child(3){border-top-color:#E11D48}.g5 .kpi:nth-child(4){border-top-color:#F97316}.g5 .kpi:nth-child(5){border-top-color:#A21CAF}
+.kpi .lab{font-size:14px;color:var(--muted);font-weight:600}.kpi .val{font-size:27px;font-weight:700;margin:2px 0}.kpi .chg{font-size:15px;font-weight:700}
+.pos{color:var(--green)}.neg{color:var(--red)}.flat{color:var(--muted)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th{background:#115E59;color:#fff;text-align:right;padding:9px 11px;font-weight:600;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:8px 11px;border-bottom:1px solid #E2E8F0;text-align:right;white-space:nowrap}
+tr:nth-child(even) td{background:#F7FBFA}
+tr.total td{font-weight:700;background:#ECFDF5}
+.story{font-size:18px;font-weight:600;color:#134E4A;background:#ECFDF5;border-left:6px solid #14B8A6;padding:13px 18px;margin:16px 0}
+details{margin-top:16px;background:#fff;border:1.5px solid var(--line);padding:11px 15px}
+summary{cursor:pointer;font-weight:600;color:var(--navy)}
+pre{background:#F1F5F9;padding:10px 12px;font-size:13.5px;white-space:pre-wrap;margin:8px 0 0}
+svg text{font-family:"Segoe UI",Calibri,Arial,sans-serif}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:13px;height:13px;margin-right:6px;vertical-align:-1px}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.why div{padding:13px 16px;border:1.5px solid var(--line);background:#fff;border-top:5px solid}
+.why div:nth-child(1){border-top-color:#0284C7;background:#F0F9FF}.why div:nth-child(2){border-top-color:#F97316;background:#FFF7ED}.why div:nth-child(3){border-top-color:#E11D48;background:#FFF1F2}
+.why b{display:block;font-size:13px;margin-bottom:3px}
+.why div:nth-child(1) b{color:#0284C7}.why div:nth-child(2) b{color:#F97316}.why div:nth-child(3) b{color:#E11D48}
+.qbox{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:stretch}
+.bigq{background:linear-gradient(135deg,#115E59,#0F766E 55%,#0E7490);color:#fff;padding:24px 26px;display:flex;flex-direction:column;justify-content:center;border:0}
+.bigq .t{font-size:14px;color:#CCFBF1;font-weight:700}.bigq .q{font-size:28px;font-weight:700;line-height:1.3;margin-top:6px}
+.flow{display:flex;gap:10px;align-items:stretch;margin:6px 0}
+.flow .st{flex:1;background:#fff;border:1.5px solid var(--line);padding:13px 15px;border-top:5px solid}
+.flow .st:nth-child(1){border-top-color:#0284C7}.flow .st:nth-child(3){border-top-color:#F97316}.flow .st:nth-child(5){border-top-color:#E11D48}.flow .st:nth-child(7){border-top-color:#F97316}
+.flow .st .n{width:32px;height:32px;border-radius:50%;background:#0F766E;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.flow .st b{display:block;color:var(--navy);font-size:16px}.flow .st span{font-size:14.5px;color:var(--muted)}
+.flow .st a{font-size:14px;font-weight:700;color:#0284C7;cursor:pointer;text-decoration:underline}
+.flow .ar{display:flex;align-items:center;color:#94A3B8;font-size:24px;font-weight:700}
+.eq{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:19px;font-weight:700;margin:10px 0 12px}
+.eq .tk{padding:9px 15px;background:var(--blueL);color:#1D4ED8;border:1.5px solid #93C5FD}
+.eq .tk.r{background:var(--redL);color:#B91C1C;border-color:#FCA5A5}.eq .tk.g{background:var(--greenL);color:#15803D;border-color:#86EFAC}.eq .tk.n{background:#0F766E;color:#fff;border-color:#0F766E}
+.eq .op{color:var(--muted)}
+.hyp th{text-align:left;white-space:normal}.hyp td{text-align:left;white-space:normal;vertical-align:top;font-size:15px}
+.chip{display:inline-block;padding:4px 10px;font-size:13.5px;font-weight:700;white-space:nowrap;border:1.5px solid}
+.chip.main{background:var(--redL);color:#B91C1C;border-color:#FCA5A5}.chip.contrib{background:var(--amberL);color:#92400E;border-color:#FCD34D}.chip.offset{background:var(--greenL);color:#15803D;border-color:#86EFAC}.chip.small{background:#F1F5F9;color:var(--muted);border-color:#CBD5E1}
+.go{font-weight:700;color:#0284C7;cursor:pointer;text-decoration:underline;font-size:14px}
+.readkey{display:flex;gap:18px;flex-wrap:wrap;font-size:14.5px;color:var(--muted)}
+.readkey i{display:inline-block;width:13px;height:13px;margin-right:6px;vertical-align:-1px}
+.seg{display:inline-flex;border:1.5px solid var(--line);background:#fff;flex-wrap:wrap}
+.seg button{border:0;background:#fff;padding:9px 15px;font-weight:600;color:var(--navy);cursor:pointer;font-size:15px;border-right:1.5px solid var(--line)}
+.seg button:last-child{border-right:0}.seg button.on{background:#0F766E;color:#fff}
+.tgl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tg{border:1.5px solid var(--line);border-left:6px solid #CBD5E1;padding:11px 13px;background:#fff;cursor:pointer;text-align:left;font-family:inherit;font-size:inherit}
+.tg b{display:block;color:var(--navy);font-size:15.5px}.tg span{font-size:13.5px;color:var(--muted)}
+.tg.on{border-color:#14B8A6;border-left-color:#0F766E;background:#ECFDF5}
+.tg .sw{float:right;width:36px;height:20px;border-radius:10px;background:#CBD5E1;position:relative;margin-top:2px}
+.tg .sw:after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.tg.on .sw{background:#22C55E}.tg.on .sw:after{left:18px}
+.opts{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+.opts label{font-size:14px;font-weight:600;color:var(--navy)}
+select{border:1.5px solid var(--line);border-radius:0;padding:7px 9px;font-size:15px;font-family:inherit;background:#fff;max-width:100%}
+.treewrap{position:relative;padding:8px 0 12px}
+.tree-row{display:flex;justify-content:center;gap:18px;margin-bottom:34px;position:relative;z-index:1}
+.node{background:#fff;border:1.5px solid var(--line);border-top:5px solid #94A3B8;padding:10px 12px;width:215px;text-align:center}
+#n-ebitda{border-top-color:#0F766E}#n-contrib,#n-fixed{border-top-color:#F97316}#n-rev,#n-mat,#n-conv{border-top-color:#E11D48}#n-units,#n-price,#n-mix{border-top-color:#F97316}
+.node .nt{font-weight:700;color:var(--navy);font-size:16px}.node .nf{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.node .nv{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);margin-top:2px}.node .nv b{color:var(--ink)}
+.node .nc{margin-top:6px;font-size:17px;font-weight:700;padding:3px 0}
+.node.top{border-width:2px;border-top-width:6px}.node .ncase{font-size:12.5px;color:var(--grey);margin-top:3px}
+#treeLines{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.exp{display:grid;grid-template-columns:310px 1fr;gap:16px}
+.alist button{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-left:6px solid #CBD5E1;background:#fff;padding:11px 13px;margin-bottom:8px;cursor:pointer;font-family:inherit;font-size:inherit}
+.alist button b{display:block;color:var(--navy);font-size:15.5px}.alist button span{font-size:13.5px;color:var(--muted)}
+.alist button:nth-child(1).on{border-left-color:#0284C7}.alist button:nth-child(2).on{border-left-color:#16A34A}.alist button:nth-child(3).on{border-left-color:#F97316}.alist button:nth-child(4).on{border-left-color:#A21CAF}.alist button:nth-child(5).on{border-left-color:#F97316}
+.alist button.on{background:#ECFDF5;border-color:#5EEAD4}
+.expl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.expl div{padding:11px 13px;font-size:14.5px;border:1.5px solid var(--line);border-top:4px solid}
+.expl div:nth-child(1){background:#F0F9FF;border-top-color:#0284C7}.expl div:nth-child(2){background:#FFF7ED;border-top-color:#F97316}.expl div:nth-child(3){background:#F0FDF4;border-top-color:#16A34A}
+.expl b{display:block;font-size:13px;margin-bottom:3px;color:var(--navy)}
+.verdicts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.vcard{border:1.5px solid var(--line);border-top:5px solid #14B8A6;padding:13px 15px;background:#fff}
+.vcard .vt{font-weight:700;color:var(--navy)}.vcard .vv{font-size:22px;font-weight:700;margin:4px 0}
+.vbtns{display:flex;gap:6px;margin-top:6px}
+.vbtns button{flex:1;border:1.5px solid var(--line);background:#fff;padding:7px;font-weight:600;cursor:pointer;font-size:14.5px}
+.vbtns button.sel-t{background:var(--greenL);border-color:#22C55E;color:#15803D}.vbtns button.sel-m{background:var(--redL);border-color:#F87171;color:#B91C1C}
+.vfb{font-size:14px;margin-top:6px;min-height:18px}
+.note{font-size:13.5px;color:var(--muted)}
+.tablewrap{overflow:auto;max-height:560px;border:1.5px solid var(--line);-webkit-overflow-scrolling:touch}
+.tablewrap th{position:sticky;top:0;z-index:2}
+@media(max-width:1000px){
+  .g2,.g3,.g5,.why,.expl,.verdicts,.exp,.qbox{grid-template-columns:1fr}
+  .g5{grid-template-columns:1fr 1fr}
+  .tgl{grid-template-columns:1fr 1fr}
+  .flow{flex-direction:column}.flow .ar{display:none}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  header{padding:14px 14px 0}header h1{font-size:22px}header p{font-size:13.5px}
+  main{padding:16px 12px 36px}
+  h2{font-size:21px}
+  .card{padding:14px}
+  .bigq .q{font-size:22px}
+  .g5,.tgl{grid-template-columns:1fr}
+  .kpi .val{font-size:24px}
+  .eq{font-size:15px;gap:6px}.eq .tk{padding:6px 9px}
+  .tree-row{flex-direction:column;align-items:center;gap:12px;margin-bottom:12px}
+  .node{width:100%;max-width:420px}
+  #treeLines{display:none}
+  .story{font-size:16px}
+  .hyp td,.hyp th{font-size:14px}
+  .seg button{padding:8px 10px;font-size:14px}
+}
+.chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:8px 0 4px}
+.cbox{flex:1 1 150px;background:#fff;border:1.5px solid var(--line);border-top:5px solid #0F766E;padding:10px 12px;text-align:center}
+.cbox:nth-of-type(4){border-top-color:#E11D48}
+.cbox .ct{font-weight:700;color:var(--navy);font-size:15.5px}.cbox .cf{font-size:12.5px;color:var(--muted)}.cbox .cv{font-size:21px;font-weight:700;margin:4px 0}.cbox .cd{font-size:13.5px;font-weight:700}
+.cop{display:flex;align-items:center;font-size:22px;font-weight:700;color:#94A3B8}
+.cbreak{flex-basis:100%;height:0}
+.grid>*,.qbox>*,.exp>*{min-width:0}
+@media(max-width:640px){.cop{display:none}.cbox{flex:1 1 45%}.cbox .cv{font-size:18px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Case 2: Forecast Missed, Warehouse Full</h1>
+  <p>Kavya Auto Electricals, October 2025 to March 2026. Uses the Data and Inventory sheets of the Session 2 workbook. Money in Rs lakh unless stated.</p>
+  <nav id="tabs">
+    <button data-t="start" class="active">1. Start here</button>
+    <button data-t="summary">2. Forecast vs actual</button>
+    <button data-t="tree">3. Forecast to stock</button>
+    <button data-t="explore">4. Explore relationships</button>
+    <button data-t="lines">5. Product lines</button>
+    <button data-t="bridge">6. Cost of the miss</button>
+    <button data-t="metal">7. What if, and KPIs</button>
+    <button data-t="data">8. Data</button>
+  </nav>
+</header>
+<main>
+
+<section class="panel active" id="start">
+  <div class="qbox">
+    <div class="bigq"><span class="t">THE QUESTION WE ARE ANSWERING</span><span class="q" id="bigQ"></span></div>
+    <div class="card"><h3>The headline numbers</h3><div id="startChart"></div></div>
+  </div>
+  <h3 style="margin-top:22px">Why these calculations, and not others?</h3>
+  <div class="card">
+    <p style="margin:0 0 6px">Finished goods stock follows one simple rule. Whatever is produced and not dispatched stays in the warehouse:</p>
+    <div class="eq"><span class="tk n">Closing stock</span><span class="op">=</span><span class="tk">Opening stock</span><span class="op">+</span><span class="tk r">Production</span><span class="op">-</span><span class="tk g">Dispatch</span></div>
+    <p style="margin:0 0 6px">The plant builds to the <b>sales forecast</b>. So every unit the forecast is too high becomes a unit of stock, and stock is cash:</p>
+    <div class="eq"><span class="tk r">Forecast too high</span><span class="op">&#8594;</span><span class="tk r">Extra production</span><span class="op">&#8594;</span><span class="tk r">Extra stock</span><span class="op">&#8594;</span><span class="tk n">Cash tied up</span></div>
+    <p class="note" style="margin:0">That is why we measure forecast error (bias and MAPE), compare the forecast with the customer's own schedule, and value the stock in rupees and days of cover. Other numbers, such as on-time delivery, cannot explain why the warehouse filled up.</p>
+  </div>
+  <h3 style="margin-top:22px">How we find the answer, in four steps</h3>
+  <div class="flow">
+    <div class="st"><div class="n">1</div><b>See the gap</b><span>How far was the forecast from actual dispatch, line by line?</span><br><a onclick="go('summary')">Tab 2: Forecast vs actual</a></div><div class="ar">&#8250;</div>
+    <div class="st"><div class="n">2</div><b>Follow the forecast into stock</b><span>See how building to the forecast filled the warehouse.</span><br><a onclick="go('tree')">Tab 3: Forecast to stock</a></div><div class="ar">&#8250;</div>
+    <div class="st"><div class="n">3</div><b>Test each explanation</b><span>Was it sudden? Biased? Just noise? Look at the variables together.</span><br><a onclick="go('explore')">Tab 4 and 5</a></div><div class="ar">&#8250;</div>
+    <div class="st"><div class="n">4</div><b>Value the cost and act</b><span>Cash above policy, carrying cost, and which KPIs told the truth.</span><br><a onclick="go('bridge')">Tab 6 and 7</a></div>
+  </div>
+  <h3 style="margin-top:22px">Five possible explanations, and how we test each one</h3>
+  <div class="card tw" style="padding:0"><table class="hyp" id="hypTable" style="min-width:860px"></table></div>
+  <div class="card" style="margin-top:16px"><h3>How to read the graphs</h3>
+    <div class="readkey"><span><i style="background:#F97316"></i>Orange: sales forecast</span><span><i style="background:#0284C7"></i>Blue: customer schedule</span><span><i style="background:#115E59"></i>Dark teal: actual dispatch or totals</span><span><i style="background:#E11D48"></i>Red: hurts cash or profit</span><span><i style="background:#059669"></i>Green: helps</span><span><i style="background:#CBD5E1"></i>Grey: for comparison</span></div>
+  </div>
+</section>
+
+<section class="panel" id="summary">
+  <h2>Forecast vs actual: see the gap</h2>
+  <div class="why"><div><b>QUESTION</b>How far was the sales forecast from what customers actually took?</div><div><b>WE COMPARE</b>Forecast, actual dispatch, bias % and MAPE for each line</div><div><b>LOOK FOR</b>Lines missed in the same direction (bias) versus lines that just go up and down (noise)</div></div>
+  <div class="grid g5" id="kpis"></div>
+  <div class="story" id="sumStory"></div>
+  <div class="grid g2">
+    <div class="card"><h3>Forecast accuracy by line</h3><div class="tw" id="sumTable"></div></div>
+    <div class="card"><h3>Bias % by line: actual vs forecast</h3><div id="sumChart"></div><p class="note">Negative means the forecast was too high.</p></div>
+  </div>
+  <details><summary>Excel formulas behind this tab (Workspace Step 1)</summary>
+<pre>Forecast units  =SUMIFS(Data!E5:E34, Data!B5:B34, "L1")
+Actual dispatch =SUMIFS(Data!H5:H34, Data!B5:B34, "L1")
+Bias %          =Actual / Forecast - 1
+MAPE            =SUMPRODUCT((Data!B5:B34="L1")*ABS(Data!H5:H34-Data!E5:E34)/Data!H5:H34)/COUNTIF(Data!B5:B34,"L1")
+Accuracy        =1 - MAPE</pre></details>
+</section>
+
+<section class="panel" id="tree">
+  <h2>Forecast to stock: how the warehouse filled up</h2>
+  <div class="why"><div><b>QUESTION</b>How much stock would we hold if we had built to a different plan?</div><div><b>WE COMPARE</b>Building to the sales forecast (what happened), to the customer schedule, or to actual dispatch</div><div><b>LOOK FOR</b>How much of the stock disappears when production follows the customer's signal</div></div>
+  <div class="opts"><label>Production follows</label><span class="seg" id="planSeg"></span><label>Line</label><select id="tLine" onchange="renderTree()"></select></div>
+  <div class="story" id="treeStory"></div>
+  <div class="card"><h3>The stock chain, six months (this choice vs what happened)</h3><div class="chain" id="chain"></div></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Closing stock value by line, Rs lakh</h3><div id="treeChart"></div></div>
+    <div class="card"><h3>Stock month by month, Rs lakh</h3><div id="treeMonth"></div></div>
+  </div>
+  <details><summary>How this tab is calculated</summary>
+<pre>Closing stock (units) = Opening stock + Production - Dispatch
+Production = sales forecast build (actual production) | customer schedule | actual dispatch
+Value         = Closing units x standard cost / LAKH
+Days of cover = Closing units / (March dispatch / 25 working days)
+Excess value  = MAX(0, Closing units - 7 days of March dispatch) x cost / LAKH
+Carrying cost = Excess value x 12% a year</pre></details>
+</section>
+
+<section class="panel" id="explore">
+  <h2>Explore relationships: what moves with what?</h2>
+  <p class="lead">Each analysis looks at two or three variables together to test one explanation. Pick an analysis, then use the options to change the view.</p>
+  <div class="exp">
+    <div class="alist" id="alist"></div>
+    <div class="card">
+      <h3 id="aTitle"></h3>
+      <div class="opts" id="aOpts"></div>
+      <div id="aChart"></div>
+      <div class="expl"><div><b>WHY THIS ANALYSIS</b><span id="aWhy"></span></div><div><b>WHAT TO LOOK FOR</b><span id="aLook"></span></div><div><b>WHAT THE DATA SHOWS</b><span id="aRes"></span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="lines">
+  <h2>Product lines: where did the miss and the stock come from?</h2>
+  <div class="why"><div><b>QUESTION</b>Which lines carry the miss, and was the customer signal better?</div><div><b>WE COMPARE</b>Bias, forecast error, schedule error, closing stock and excess value by line</div><div><b>LOOK FOR</b>Lines where the schedule was close but the forecast was not, and where stock piled up</div></div>
+  <div class="card"><h3>By product line</h3><div class="tw" id="lineTable"></div></div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card"><h3>Error %: forecast vs schedule</h3><div id="lineUnits"></div></div>
+    <div class="card"><h3>Days of cover vs 7-day policy</h3><div id="lineCM"></div></div>
+    <div class="card"><h3>Excess stock value, Rs lakh</h3><div id="lineShare"></div></div>
+  </div>
+  <details><summary>Excel formulas behind this tab (Workspace Steps 2 and 3)</summary>
+<pre>Schedule MAPE =SUMPRODUCT((Data!B5:B34="L1")*ABS(Data!H5:H34-Data!F5:F34)/Data!H5:H34)/COUNTIF(Data!B5:B34,"L1")
+Closer        =IF(Schedule MAPE < Forecast MAPE, "Schedule", "Forecast")
+Closing stock =Opening + Production - Dispatch
+Days of cover =Closing / (March dispatch / WORK_DAYS)
+Excess value  =MAX(0, Closing - TARGET_DAYS x March dispatch / WORK_DAYS) x cost / LAKH</pre></details>
+</section>
+
+<section class="panel" id="bridge">
+  <h2>Cost of the miss: from stock policy to the full warehouse</h2>
+  <div class="why"><div><b>QUESTION</b>How much cash is tied up above the 7-day policy, and in which lines?</div><div><b>WE COMPARE</b>Stock each line should hold (7 days of dispatch) with the stock it actually holds</div><div><b>LOOK FOR</b>The tallest bar, and stock that may never sell (L1, whose car model ends)</div></div>
+  <div class="grid g3" id="costCards"></div>
+  <div class="card" style="margin-top:16px"><h3>Stock at policy to actual closing stock, Rs lakh</h3><div id="bridgeChart"></div></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>The numbers by line</h3><div class="tw" id="bridgeTable"></div></div>
+    <div class="card"><h3>Opening vs closing stock value by line, Rs lakh</h3><div id="bridgeRank"></div></div>
+  </div>
+</section>
+
+<section class="panel" id="metal">
+  <h2>What if, and which KPIs told the truth</h2>
+  <div class="why"><div><b>QUESTION</b>How much cash would a better plan have saved, and which KPIs warned us?</div><div><b>WE COMPARE</b>Closing stock under three production plans; the six dashboard KPIs</div><div><b>LOOK FOR</b>Green KPIs that stayed green while the warehouse filled up</div></div>
+  <div class="card"><h3>If production had followed...</h3><div class="opts"><span class="seg" id="wiSeg"></span></div><div id="wiOut"></div><div id="wiChart"></div></div>
+  <h3 style="margin:22px 0 10px">Dashboard KPIs: Trust or Misleading? Choose, then check.</h3>
+  <div class="verdicts" id="verdicts"></div>
+</section>
+
+<section class="panel" id="data">
+  <h2>Data from the workbook</h2>
+  <p class="lead">The Data and Inventory sheets, exactly as in the Excel file. Use the filters to look at one line or one month.</p>
+  <div class="opts"><label>Line</label><select id="fLine" onchange="renderData()"></select><label>Month</label><select id="fMonth" onchange="renderData()"></select></div>
+  <div class="card"><div class="tablewrap"><table id="dataTable"></table></div></div>
+  <div class="card" style="margin-top:16px"><h3>Opening stock and policy</h3><div class="tw" id="fixedTable"></div></div>
+</section>
+</main>
+
+<script>
+const D = {"rows": [{"month": "Oct-25", "line": "L1", "customer": "Customer A (compact cars)", "product": "Starter motor", "fc": 26000, "sch": 24910, "prod": 25740, "disp": 24180, "cost": 3200}, {"month": "Oct-25", "line": "L2", "customer": "Customer A (compact cars)", "product": "Alternator", "fc": 22000, "sch": 21320, "prod": 21780, "disp": 20900, "cost": 4600}, {"month": "Oct-25", "line": "L3", "customer": "Customer B (SUVs)", "product": "Starter motor", "fc": 12000, "sch": 12000, "prod": 11880, "disp": 12240, "cost": 3600}, {"month": "Oct-25", "line": "L4", "customer": "Customer B (SUVs)", "product": "Wiper motor", "fc": 18000, "sch": 17810, "prod": 17820, "disp": 17460, "cost": 1150}, {"month": "Oct-25", "line": "L5", "customer": "Aftermarket", "product": "Alternator", "fc": 5000, "sch": 5000, "prod": 4950, "disp": 5600, "cost": 4300}, {"month": "Nov-25", "line": "L1", "customer": "Customer A (compact cars)", "product": "Starter motor", "fc": 25220, "sch": 22120, "prod": 25220, "disp": 21689, "cost": 3200}, {"month": "Nov-25", "line": "L2", "customer": "Customer A (compact cars)", "product": "Alternator", "fc": 21340, "sch": 19340, "prod": 21340, "disp": 18779, "cost": 4600}, {"month": "Nov-25", "line": "L3", "customer": "Customer B (SUVs)", "product": "Starter motor", "fc": 11640, "sch": 12230, "prod": 11640, "disp": 12106, "cost": 3600}, {"month": "Nov-25", "line": "L4", "customer": "Customer B (SUVs)", "product": "Wiper motor", "fc": 17460, "sch": 16080, "prod": 17460, "disp": 16238, "cost": 1150}, {"month": "Nov-25", "line": "L5", "customer": "Aftermarket", "product": "Alternator", "fc": 4850, "sch": 4850, "prod": 4850, "disp": 4220, "cost": 4300}, {"month": "Dec-25", "line": "L1", "customer": "Customer A (compact cars)", "product": "Starter motor", "fc": 24700, "sch": 20550, "prod": 24210, "disp": 19760, "cost": 3200}, {"month": "Dec-25", "line": "L2", "customer": "Customer A (compact cars)", "product": "Alternator", "fc": 20900, "sch": 17910, "prod": 20480, "disp": 17556, "cost": 4600}, {"month": "Dec-25", "line": "L3", "customer": "Customer B (SUVs)", "product": "Starter motor", "fc": 11400, "sch": 11400, "prod": 11170, "disp": 11514, "cost": 3600}, {"month": "Dec-25", "line": "L4", "customer": "Customer B (SUVs)", "product": "Wiper motor", "fc": 17100, "sch": 16410, "prod": 16760, "disp": 16245, "cost": 1150}, {"month": "Dec-25", "line": "L5", "customer": "Aftermarket", "product": "Alternator", "fc": 4750, "sch": 4750, "prod": 4660, "disp": 5225, "cost": 4300}, {"month": "Jan-26", "line": "L1", "customer": "Customer A (compact cars)", "product": "Starter motor", "fc": 26000, "sch": 19890, "prod": 25740, "disp": 19500, "cost": 3200}, {"month": "Jan-26", "line": "L2", "customer": "Customer A (compact cars)", "product": "Alternator", "fc": 22000, "sch": 18130, "prod": 21780, "disp": 17600, "cost": 4600}, {"month": "Jan-26", "line": "L3", "customer": "Customer B (SUVs)", "product": "Starter motor", "fc": 12000, "sch": 12350, "prod": 11880, "disp": 12600, "cost": 3600}, {"month": "Jan-26", "line": "L4", "customer": "Customer B (SUVs)", "product": "Wiper motor", "fc": 18000, "sch": 16890, "prod": 17820, "disp": 16560, "cost": 1150}, {"month": "Jan-26", "line": "L5", "customer": "Aftermarket", "product": "Alternator", "fc": 5000, "sch": 5000, "prod": 4950, "disp": 4450, "cost": 4300}, {"month": "Feb-26", "line": "L1", "customer": "Customer A (compact cars)", "product": "Starter motor", "fc": 26520, "sch": 19390, "prod": 26520, "disp": 18829, "cost": 3200}, {"month": "Feb-26", "line": "L2", "customer": "Customer A (compact cars)", "product": "Alternator", "fc": 22440, "sch": 17850, "prod": 22440, "disp": 17503, "cost": 4600}, {"month": "Feb-26", "line": "L3", "customer": "Customer B (SUVs)", "product": "Starter motor", "fc": 12240, "sch": 12730, "prod": 12240, "disp": 12607, "cost": 3600}, {"month": "Feb-26", "line": "L4", "customer": "Customer B (SUVs)", "product": "Wiper motor", "fc": 18360, "sch": 17090, "prod": 18360, "disp": 17258, "cost": 1150}, {"month": "Feb-26", "line": "L5", "customer": "Aftermarket", "product": "Alternator", "fc": 5100, "sch": 5100, "prod": 5100, "disp": 5559, "cost": 4300}, {"month": "Mar-26", "line": "L1", "customer": "Customer A (compact cars)", "product": "Starter motor", "fc": 27560, "sch": 19120, "prod": 27280, "disp": 18741, "cost": 3200}, {"month": "Mar-26", "line": "L2", "customer": "Customer A (compact cars)", "product": "Alternator", "fc": 23320, "sch": 18080, "prod": 23090, "disp": 17723, "cost": 4600}, {"month": "Mar-26", "line": "L3", "customer": "Customer B (SUVs)", "product": "Starter motor", "fc": 12720, "sch": 13100, "prod": 12590, "disp": 13229, "cost": 3600}, {"month": "Mar-26", "line": "L4", "customer": "Customer B (SUVs)", "product": "Wiper motor", "fc": 19080, "sch": 17920, "prod": 18890, "disp": 17744, "cost": 1150}, {"month": "Mar-26", "line": "L5", "customer": "Aftermarket", "product": "Alternator", "fc": 5300, "sch": 5300, "prod": 5250, "disp": 4929, "cost": 4300}], "opening": {"L1": 7000, "L2": 6000, "L3": 4000, "L4": 5000, "L5": 2000}, "months": ["Oct-25", "Nov-25", "Dec-25", "Jan-26", "Feb-26", "Mar-26"]};
+const LAKH = 100000, TARGET_DAYS = 7, WORK_DAYS = 25, CARRY = 0.12;
+const LINES = {L1: 'L1 Starter motor, Customer A', L2: 'L2 Alternator, Customer A', L3: 'L3 Starter motor, Customer B', L4: 'L4 Wiper motor, Customer B', L5: 'L5 Alternator, aftermarket'};
+const C = {navy: '#115E59', green: '#059669', red: '#E11D48', amber: '#F97316', blue: '#7DD3FC', grey: '#CBD5E1', fc: '#F97316', sch: '#0284C7', act: '#115E59', plum: '#A21CAF'};
+const MONTHS = D.months, LAST = MONTHS[MONTHS.length - 1];
+const fmt = (v, d=1) => isFinite(v) ? v.toLocaleString('en-IN', {minimumFractionDigits: d, maximumFractionDigits: d}) : '-';
+const pct = (v, d=1) => isFinite(v) ? ((v > 0 ? '+' : '') + (v*100).toFixed(d) + '%') : '-';
+const cls = v => v > 0.0005 ? 'pos' : (v < -0.0005 ? 'neg' : 'flat');
+const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+const go = t => document.querySelector(`#tabs button[data-t=${t}]`).click();
+const R = D.rows.map(r => ({m: r.month, l: r.line, c: r.customer, p: r.product, fc: r.fc, sch: r.sch, prod: r.prod, disp: r.disp, cost: r.cost}));
+
+function cw(id, def) { const el = document.getElementById(id); const w = el ? el.clientWidth : 0; return w > 50 ? Math.max(300, Math.round(w)) : def; }
+function svgEl(w, h) { return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:${h}px" xmlns="http://www.w3.org/2000/svg">`; }
+function barChart(id, labels, series, o = {}) {
+  const W = cw(id, o.w || 560), H = o.h || 270, padL = 10, padR = 10, padT = 28;
+  const narrow = W / labels.length < 78, padB = narrow ? 70 : 50, fs = W / labels.length / series.length < 44 ? 11 : 13;
+  const vals = series.flatMap(s => s.values).filter(isFinite);
+  let max = Math.max(0, ...vals), min = Math.min(0, ...vals); if (max === min) max = 1;
+  const span = max - min; max += span*0.14; if (min < 0) min -= span*0.14;
+  const y = v => padT + (max - v)/(max - min)*(H - padT - padB);
+  const gw = (W - padL - padR)/labels.length, bw = Math.min(46, gw*0.7/series.length);
+  let s = svgEl(W, H) + `<line x1="${padL}" x2="${W-padR}" y1="${y(0)}" y2="${y(0)}" stroke="#9AA3AE"/>`;
+  labels.forEach((lab, i) => {
+    const cx = padL + gw*i + gw/2;
+    series.forEach((se, j) => {
+      const v = se.values[i]; if (!isFinite(v)) return;
+      const x = cx - (series.length*bw)/2 + j*bw + 2, col = se.colorFn ? se.colorFn(v, i) : se.color;
+      s += `<rect x="${x}" y="${y(Math.max(0, v))}" width="${bw-4}" height="${Math.max(Math.abs(y(v) - y(0)), 1)}" fill="${col}" rx="0"><title>${se.name}: ${o.fmt ? o.fmt(v) : fmt(v)}</title></rect>`;
+      s += `<text x="${x + (bw-4)/2}" y="${v >= 0 ? y(v) - 6 : y(v) + 15}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="#1E2433">${o.fmt ? o.fmt(v) : fmt(v)}</text>`;
+    });
+    if (narrow) s += `<text x="${cx}" y="${H - padB + 14}" text-anchor="end" font-size="12.5" fill="#1E2433" transform="rotate(-35 ${cx} ${H - padB + 14})">${String(lab).replace('\n', ' ')}</text>`;
+    else String(lab).split('\n').forEach((wd, k) => s += `<text x="${cx}" y="${H - padB + 19 + k*15}" text-anchor="middle" font-size="13.5" fill="#1E2433">${wd}</text>`);
+  });
+  s += '</svg>';
+  if (series.length > 1) s += '<div class="legend">' + series.map(se => `<span><i style="background:${se.color}"></i>${se.name}</span>`).join('') + '</div>';
+  document.getElementById(id).innerHTML = s;
+}
+function lineChart(id, xs, series, o = {}) {
+  const W = cw(id, o.w || 800), H = o.h || 290, padL = 52, padR = o.right ? 54 : 30, padT = 18, padB = 36;
+  const left = series.filter(s => !s.right), right = series.filter(s => s.right);
+  const rng = arr => { const v = arr.flatMap(s => s.values); let mx = Math.max(...v), mn = Math.min(...v); const sp = (mx - mn) || 1; return [mn - sp*0.12, mx + sp*0.12]; };
+  const [lmin, lmax] = rng(left), [rmin, rmax] = right.length ? rng(right) : [0, 1];
+  const hasBars = series.some(s => s.bars);
+  const x = i => hasBars ? padL + (i + 0.5)*(W - padL - padR)/xs.length : padL + i*(W - padL - padR)/(xs.length - 1);
+  const yl = v => padT + (lmax - v)/(lmax - lmin)*(H - padT - padB), yr = v => padT + (rmax - v)/(rmax - rmin)*(H - padT - padB);
+  let s = svgEl(W, H);
+  for (let k = 0; k <= 4; k++) { const v = lmin + (lmax - lmin)*k/4; s += `<line x1="${padL}" x2="${W-padR}" y1="${yl(v)}" y2="${yl(v)}" stroke="#EEF1F5"/><text x="${padL-6}" y="${yl(v)+4}" font-size="11" text-anchor="end" fill="#5B6472">${o.fl ? o.fl(v) : fmt(v, 0)}</text>`;
+    if (right.length) { const rv = rmin + (rmax - rmin)*k/4; s += `<text x="${W-padR+6}" y="${yr(rv)+4}" font-size="11" fill="#5B6472">${o.fr ? o.fr(rv) : fmt(rv, 0)}</text>`; } }
+  xs.forEach((t, i) => s += `<text x="${x(i)}" y="${H-10}" font-size="${W < 500 ? 11 : 13}" text-anchor="middle" fill="#1E2433">${W < 500 ? t.slice(0, 3) : t}</text>`);
+  series.forEach(se => {
+    const y = se.right ? yr : yl;
+    if (se.bars) { const bw = (W - padL - padR)/xs.length*0.5; se.values.forEach((v, i) => s += `<rect x="${x(i) - bw/2}" y="${y(v)}" width="${bw}" height="${H - padB - y(v)}" fill="${se.color}" opacity="0.85" rx="0"><title>${se.name}, ${xs[i]}: ${fmt(v, 1)}</title></rect>`); return; }
+    s += `<polyline fill="none" stroke="${se.color}" stroke-width="3" ${se.dash ? 'stroke-dasharray="6 5"' : ''} points="${se.values.map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>`;
+    se.values.forEach((v, i) => s += `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${se.color}"><title>${se.name}, ${xs[i]}: ${fmt(v, 1)}</title></circle>`);
+  });
+  s += '</svg><div class="legend">' + series.map(se => `<span><i style="background:${se.color}"></i>${se.name}${se.right ? ' (right axis)' : ''}</span>`).join('') + '</div>';
+  document.getElementById(id).innerHTML = s;
+}
+function scatter(id, pts, o) {
+  const W = cw(id, 800), H = W < 500 ? 300 : 350, padL = 56, padR = 24, padT = 20, padB = 48;
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  let x0 = Math.min(0, ...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const sx = (x1 - x0) || 1, sy = (y1 - y0) || 1; x0 -= sx*0.15; x1 += sx*0.15; y0 -= sy*0.2; y1 += sy*0.2;
+  const X = v => padL + (v - x0)/(x1 - x0)*(W - padL - padR), Y = v => padT + (y1 - v)/(y1 - y0)*(H - padT - padB);
+  const rmax = Math.max(...pts.map(p => p.size));
+  let s = svgEl(W, H);
+  for (let k = 0; k <= 4; k++) { const v = y0 + (y1 - y0)*k/4, u = x0 + (x1 - x0)*k/4;
+    s += `<line x1="${padL}" x2="${W-padR}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEF1F5"/><text x="${padL-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="#5B6472">${o.fy(v)}</text>`;
+    s += `<text x="${X(u)}" y="${H-24}" font-size="11" text-anchor="middle" fill="#5B6472">${o.fx(u)}</text>`; }
+  if (x0 < 0 && x1 > 0) s += `<line x1="${X(0)}" x2="${X(0)}" y1="${padT}" y2="${H-padB}" stroke="#9AA3AE" stroke-dasharray="4 4"/>`;
+  s += `<text x="${(padL + W - padR)/2}" y="${H-4}" font-size="12.5" font-weight="600" text-anchor="middle" fill="#134E4A">${o.xl}</text>`;
+  s += `<text x="14" y="${(padT + H - padB)/2}" font-size="12.5" font-weight="600" text-anchor="middle" fill="#134E4A" transform="rotate(-90 14 ${(padT + H - padB)/2})">${o.yl}</text>`;
+  pts.forEach(p => { const r = (W < 500 ? 8 : 10) + (W < 500 ? 16 : 26)*Math.sqrt(p.size/rmax);
+    s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${r}" fill="${p.color}" fill-opacity="0.75" stroke="#fff" stroke-width="2"><title>${p.label}</title></circle>`;
+    s += `<text x="${X(p.x)}" y="${Y(p.y) + 4}" font-size="12.5" font-weight="700" text-anchor="middle" fill="#fff">${p.short}</text>`; });
+  s += '</svg><div class="legend"><span>Bubble size = forecast volume</span></div>';
+  document.getElementById(id).innerHTML = s;
+}
+function waterfall(id, startLbl, start, steps, endLbl, end) {
+  const W = cw(id, 1100), H = 340, padT = 30, padR = 12;
+  const narrow = W / (steps.length + 2) < 90, padL = narrow ? 46 : 12, padB = narrow ? 84 : 48, fs = narrow ? 10.5 : 14;
+  const items = [[startLbl, start, 't'], ...steps.map(s => [s[0], s[1], 's']), [endLbl, end, 't']];
+  let lo = 0, hi = Math.max(start, end), run = start;
+  steps.forEach(s => { run += s[1]; hi = Math.max(hi, run, run - s[1]); lo = Math.min(lo, run); }); hi *= 1.12;
+  const y = v => padT + (hi - v)/(hi - lo)*(H - padT - padB), gw = (W - padL - padR)/items.length, bw = gw*0.6;
+  let s = svgEl(W, H); run = 0;
+  items.forEach((it, i) => {
+    const x = padL + gw*i + (gw - bw)/2; let a, b, col;
+    if (it[2] === 't') { a = 0; b = it[1]; col = C.navy; run = it[1]; } else { a = run; b = run + it[1]; run = b; col = it[1] >= 0 ? C.red : C.green; }
+    const top = y(Math.max(a, b));
+    s += `<rect x="${x}" y="${top}" width="${bw}" height="${Math.max(Math.abs(y(a) - y(b)), 1)}" fill="${col}" rx="0"/>`;
+    if (i < items.length - 1) s += `<line x1="${x + bw}" x2="${x + gw}" y1="${y(run)}" y2="${y(run)}" stroke="#9AA3AE" stroke-dasharray="3 3"/>`;
+    s += `<text x="${x + bw/2}" y="${top - 7}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#1E2433">${it[2] === 't' ? fmt(it[1], narrow ? 0 : 1) : (it[1] >= 0 ? '+' : '') + fmt(it[1], narrow ? 0 : 1)}</text>`;
+    s += narrow ? `<text x="${x + bw/2}" y="${H - padB + 14}" text-anchor="end" font-size="12.5" fill="#1E2433" transform="rotate(-40 ${x + bw/2} ${H - padB + 14})">${it[0]}</text>` : `<text x="${x + bw/2}" y="${H - padB + 21}" text-anchor="middle" font-size="14" fill="#1E2433">${it[0]}</text>`;
+  });
+  s += `<line x1="${padL}" x2="${W-padR}" y1="${y(0)}" y2="${y(0)}" stroke="#9AA3AE"/></svg><div class="legend"><span><i style="background:${C.navy}"></i>Start and end</span><span><i style="background:${C.red}"></i>Adds stock above policy</span><span><i style="background:${C.green}"></i>Below policy</span></div>`;
+  document.getElementById(id).innerHTML = s;
+}
+const corr = (a, b) => { const n = a.length, ma = sum(a, x => x)/n, mb = sum(b, x => x)/n; let c = 0, va = 0, vb = 0; for (let i = 0; i < n; i++) { c += (a[i]-ma)*(b[i]-mb); va += (a[i]-ma)**2; vb += (b[i]-mb)**2; } return c / Math.sqrt(va*vb); };
+
+/* ---------- model ---------- */
+const PLANS = {fc: 'Sales forecast (what happened)', sch: 'Customer schedule', disp: 'Actual dispatch (perfect hindsight)'};
+function lineCalc(l, plan = 'fc') {
+  const rr = R.filter(r => r.l === l), cost = rr[0].cost, open = D.opening[l];
+  const F = sum(rr, r => r.fc), A = sum(rr, r => r.disp), S = sum(rr, r => r.sch), P = sum(rr, r => r.prod);
+  const mape = sum(rr, r => Math.abs(r.disp - r.fc)/r.disp)/rr.length, smape = sum(rr, r => Math.abs(r.disp - r.sch)/r.disp)/rr.length;
+  const prodPlan = plan === 'fc' ? P : plan === 'sch' ? S : A;
+  const close = Math.max(0, open + prodPlan - A), mar = rr.find(r => r.m === LAST).disp, daily = mar/WORK_DAYS, target = TARGET_DAYS*daily;
+  const monthly = []; let run = open;
+  MONTHS.forEach(m => { const r = rr.find(x => x.m === m); run = Math.max(0, run + (plan === 'fc' ? r.prod : plan === 'sch' ? r.sch : r.disp) - r.disp); monthly.push(run); });
+  return {l, name: LINES[l], cost, open, F, A, S, P, bias: A/F - 1, mape, smape, close, value: close*cost/LAKH, openValue: open*cost/LAKH, days: close/daily, target, targetValue: target*cost/LAKH,
+    excess: Math.max(0, close - target)*cost/LAKH, monthly, monthlyValue: monthly.map(u => u*cost/LAKH), mar};
+}
+function plantCalc(plan = 'fc', lines = Object.keys(LINES)) {
+  const L = lines.map(l => lineCalc(l, plan));
+  const marVal = sum(L, x => x.mar*x.cost);
+  const T = {F: sum(L, x => x.F), A: sum(L, x => x.A), S: sum(L, x => x.S), P: sum(L, x => x.P), open: sum(L, x => x.open), close: sum(L, x => x.close), value: sum(L, x => x.value), openValue: sum(L, x => x.openValue),
+    excess: sum(L, x => x.excess), targetValue: sum(L, x => x.targetValue), monthlyValue: MONTHS.map((m, i) => sum(L, x => x.monthlyValue[i]))};
+  T.days = T.value*LAKH/marVal*WORK_DAYS; T.carry = T.excess*CARRY; T.bias = T.A/T.F - 1; T.adherence = T.P/T.F; T.accuracy = 1 - Math.abs(T.A - T.F)/T.A;
+  return {L, T};
+}
+const BASE = plantCalc('fc'), SCH = plantCalc('sch'), PERF = plantCalc('disp');
+const monthTot = key => MONTHS.map(m => sum(R.filter(r => r.m === m), r => r[key]));
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); document.getElementById(b.dataset.t).classList.add('active');
+  window.scrollTo(0, 0); renderAll();
+});
+
+/* ---------- 1 start ---------- */
+function renderStart() {
+  const T = BASE.T;
+  document.getElementById('bigQ').innerHTML = `Dispatches were <span style="color:#FDBA74">${((1 - T.A/T.F)*100).toFixed(1)}%</span> below the sales forecast, and stock grew from Rs ${fmt(T.openValue/100)} crore to <span style="color:#FDA4AF">Rs ${fmt(T.value/100)} crore</span>. Why, and could anyone have seen it coming?`;
+  barChart('startChart', ['Dispatch', 'Production', 'Stock value'], [{name: 'Plan or start', values: [100, 100, 100], color: C.blue}, {name: 'Actual', values: [T.A/T.F*100, T.P/T.F*100, T.value/T.openValue*100], color: C.act}], {w: 460, h: 230, fmt: v => v.toFixed(0)});
+  const L = BASE.L, l1 = L[0], l2 = L[1], l5 = L[4];
+  const sm = monthTot('sch'), fm = monthTot('fc'), firstGap = MONTHS.find((m, i) => sm[i]/fm[i] - 1 < -0.05) || '-';
+  const H = [
+    ['The customer cut suddenly', 'Customer schedule vs forecast vs actual, month by month', 'If true: schedules stay close to forecast, then drop late', `Schedules were already more than 5% below forecast in ${firstGap} and stayed within about 3% of actual on Customer A lines.`, '<span class="chip small">Not supported</span>', 'explore', 'Tab 4, analysis A'],
+    ['The forecast was biased', 'Bias % and MAPE by line', 'If true: misses in the same direction every month', `Customer A lines: bias ${pct(l1.bias)} (L1) and ${pct(l2.bias)} (L2), too high in every month.`, '<span class="chip main">Main cause</span>', 'explore', 'Tab 4, analysis B'],
+    ['Normal ups and downs (noise)', 'MAPE vs bias by line', 'If true: large monthly misses that cancel out', `Only the aftermarket line: MAPE ${(l5.mape*100).toFixed(1)}% but bias ${pct(l5.bias)}. Small and normal.`, '<span class="chip contrib">Small, normal</span>', 'explore', 'Tab 4, analysis C'],
+    ['The plant overproduced', 'Production vs forecast', 'If true: production well above the forecast', `Production was ${(BASE.T.adherence*100).toFixed(1)}% of the forecast. The plant built to the forecast; the forecast was wrong.`, '<span class="chip small">Not supported</span>', 'tree', 'Tab 3'],
+    ['The cost of the miss', 'Closing stock vs 7-day policy; carrying cost', 'The result of the biased forecast, in rupees', `Rs ${fmt(BASE.T.excess/100)} crore above policy, costing about Rs ${fmt(BASE.T.carry/100)} crore a year. L1 holds ${fmt(l1.days, 0)} days of cover.`, '<span class="chip offset">The result</span>', 'bridge', 'Tab 6']];
+  document.getElementById('hypTable').innerHTML = '<tr><th>Possible explanation</th><th>Variables we compare</th><th>What we expect to see</th><th>What the data shows</th><th>Verdict</th><th>See it</th></tr>' +
+    H.map(h => `<tr><td><b>${h[0]}</b></td><td>${h[1]}</td><td>${h[2]}</td><td>${h[3]}</td><td>${h[4]}</td><td><span class="go" onclick="${h[5] === 'explore' ? `pickA('${h[6].slice(-1)}');` : ''}go('${h[5]}')">${h[6]}</span></td></tr>`).join('');
+}
+
+/* ---------- 2 summary ---------- */
+function renderSummary() {
+  const T = BASE.T;
+  const k = [['Sales forecast (units)', fmt(T.F, 0), '6 months, all lines', 'flat'], ['Actual dispatch (units)', fmt(T.A, 0), pct(T.A/T.F - 1) + ' vs forecast', 'neg'], ['Forecast accuracy, company', (T.accuracy*100).toFixed(1) + '%', 'Target 90%', 'neg'],
+    ['Stock value (Rs lakh)', fmt(T.value), 'From ' + fmt(T.openValue) + ' in October', 'neg'], ['Stock cover', fmt(T.days) + ' days', 'Policy: 7 days', 'neg']];
+  document.getElementById('kpis').innerHTML = k.map(([n, v, s, c]) => `<div class="card kpi"><div class="lab">${n}</div><div class="val">${v}</div><div class="chg ${c}">${s}</div></div>`).join('');
+  document.getElementById('sumStory').innerHTML = `Two lines for one customer carry almost the whole miss: L1 <span class="neg">${pct(BASE.L[0].bias)}</span> and L2 <span class="neg">${pct(BASE.L[1].bias)}</span>. The company total of <span class="neg">${pct(T.bias)}</span> hides how uneven the miss is.`;
+  let t = '<table><tr><th>Line</th><th>Forecast</th><th>Actual</th><th>Error (units)</th><th>Bias %</th><th>MAPE</th><th>Accuracy</th></tr>';
+  BASE.L.forEach(x => t += `<tr><td>${x.name}</td><td>${fmt(x.F, 0)}</td><td>${fmt(x.A, 0)}</td><td class="${cls(x.A - x.F)}">${fmt(x.A - x.F, 0)}</td><td class="${cls(x.bias)}">${pct(x.bias)}</td><td>${(x.mape*100).toFixed(1)}%</td><td>${((1 - x.mape)*100).toFixed(1)}%</td></tr>`);
+  t += `<tr class="total"><td>All lines</td><td>${fmt(T.F, 0)}</td><td>${fmt(T.A, 0)}</td><td class="neg">${fmt(T.A - T.F, 0)}</td><td class="neg">${pct(T.bias)}</td><td></td><td></td></tr></table>`;
+  document.getElementById('sumTable').innerHTML = t;
+  barChart('sumChart', BASE.L.map(x => x.l), [{name: 'Bias %', values: BASE.L.map(x => x.bias*100), colorFn: v => Math.abs(v) < 5 ? C.grey : v < 0 ? C.red : C.green}], {fmt: x => (x > 0 ? '+' : '') + x.toFixed(1) + '%'});
+}
+
+/* ---------- 3 forecast to stock ---------- */
+let plan = 'fc';
+function renderTree() {
+  document.getElementById('planSeg').innerHTML = Object.entries(PLANS).map(([k, n]) => `<button class="${plan === k ? 'on' : ''}" onclick="plan='${k}';renderTree()">${n}</button>`).join('');
+  const sel = document.getElementById('tLine').value || 'all', lines = sel === 'all' ? Object.keys(LINES) : [sel];
+  const X = plantCalc(plan, lines).T, B = plantCalc('fc', lines).T;
+  const prodX = plan === 'fc' ? X.P : plan === 'sch' ? X.S : X.A;
+  const box = (t, f, v, b, unit, bad) => { const d = v - b, good = bad ? -d : d, flat = Math.abs(d) < 0.05;
+    return `<div class="cbox"><div class="ct">${t}</div><div class="cf">${f}</div><div class="cv">${unit === 'u' ? fmt(v, 0) : unit === 'd' ? fmt(v, 1) + ' days' : 'Rs ' + fmt(v)}</div>
+      <div class="cd ${flat ? 'flat' : good > 0 ? 'pos' : 'neg'}">${plan === 'fc' ? 'What happened' : (flat ? 'Same as what happened' : (d > 0 ? '+' : '') + (unit === 'u' ? fmt(d, 0) : unit === 'd' ? fmt(d, 1) + ' days' : fmt(d)) + ' vs what happened')}</div></div>`; };
+  document.getElementById('chain').innerHTML =
+    box('Opening stock', '1 October, units', X.open, B.open, 'u') + '<div class="cop">+</div>' + box('Production', 'Follows: ' + PLANS[plan].split(' (')[0].toLowerCase(), prodX, B.P, 'u', true) + '<div class="cop">-</div>' +
+    box('Dispatch', 'What customers took', X.A, B.A, 'u') + '<div class="cop">=</div>' + box('Closing stock', '31 March, units', X.close, B.close, 'u', true) +
+    '<div class="cbreak"></div>' + box('Stock value', 'Rs lakh', X.value, B.value, 'l', true) + '<div class="cop">&#8594;</div>' + box('Days of cover', 'Policy: 7 days', X.days, B.days, 'd', true) + '<div class="cop">&#8594;</div>' +
+    box('Above policy', 'Rs lakh', X.excess, B.excess, 'l', true) + '<div class="cop">&#8594;</div>' + box('Carrying cost', 'Rs lakh a year', X.carry, B.carry, 'l', true);
+  const saved = B.value - X.value;
+  document.getElementById('treeStory').innerHTML = plan === 'fc' ? `Building to the sales forecast left Rs ${fmt(X.value)} lakh of stock${sel === 'all' ? '' : ' on ' + LINES[sel]}, ${fmt(X.days, 0)} days of cover against a 7-day policy.`
+    : `Building to the ${PLANS[plan].split(' (')[0].toLowerCase()} would have left Rs ${fmt(X.value)} lakh of stock: <span class="pos">Rs ${fmt(saved)} lakh less cash tied up</span> than what happened.`;
+  const L = Object.keys(LINES).map(l => [lineCalc(l, 'fc'), lineCalc(l, plan)]);
+  barChart('treeChart', Object.keys(LINES), [{name: 'What happened', values: L.map(x => x[0].value), color: C.grey}, {name: 'This choice', values: L.map(x => x[1].value), color: C.act}], {fmt: x => fmt(x, 0)});
+  lineChart('treeMonth', MONTHS, [{name: 'What happened', values: B.monthlyValue, color: C.red}, {name: 'This choice', values: X.monthlyValue, color: C.act, dash: plan === 'fc'}], {fl: x => fmt(x, 0)});
+}
+
+/* ---------- 4 explore ---------- */
+const lineSel = (id, all = true, def = 'L1') => `<select id="${id}" onchange="renderA()">${all ? '<option value="all">All lines</option>' : ''}${Object.entries(LINES).map(([k, v]) => `<option value="${k}" ${!all && k === def ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+const AN = {
+  A: {t: 'Forecast vs schedule vs actual', s: 'Was the cut sudden?', opts: () => `<label>Line</label>${lineSel('oA1')}<label>View</label><select id="oA2" onchange="renderA()"><option value="u">Units</option><option value="p">% of forecast</option></select>`,
+    draw() { const l = document.getElementById('oA1').value, v = document.getElementById('oA2').value, rr = l === 'all' ? R : R.filter(r => r.l === l);
+      const f = MONTHS.map(m => sum(rr.filter(r => r.m === m), r => r.fc)), s = MONTHS.map(m => sum(rr.filter(r => r.m === m), r => r.sch)), a = MONTHS.map(m => sum(rr.filter(r => r.m === m), r => r.disp));
+      const tr = arr => v === 'p' ? arr.map((x, i) => x/f[i]*100) : arr;
+      lineChart('aChart', MONTHS, [{name: 'Sales forecast', values: tr(f), color: C.fc}, {name: 'Customer schedule', values: tr(s), color: C.sch}, {name: 'Actual dispatch', values: tr(a), color: C.act}], {fl: x => v === 'p' ? x.toFixed(0) : fmt(x, 0)});
+      const gap = a.map((x, i) => (1 - x/f[i])*100), sErr = a.map((x, i) => Math.abs(s[i] - x)/x*100);
+      return ['If the cut was sudden, the customer schedule would have stayed close to the forecast and then dropped late. If it was visible, the schedule would have moved with actual dispatch early on.',
+        'The blue line (schedule) next to the dark teal line (actual), and how far the orange line (forecast) sits above both.',
+        `${l === 'all' ? 'All lines' : LINES[l]}: the gap between forecast and actual went from ${gap[0].toFixed(1)}% in ${MONTHS[0]} to ${gap[5].toFixed(1)}% in ${MONTHS[5]}. The schedule was within ${Math.max(...sErr).toFixed(1)}% of actual in every month.`]; }},
+  B: {t: 'Bias vs noise by line', s: 'Which lines are biased, which are noisy?', opts: () => `<label>Vertical axis</label><select id="oB" onchange="renderA()"><option value="mape">Forecast error (MAPE)</option><option value="smape">Schedule error (MAPE)</option></select>`,
+    draw() { const y = document.getElementById('oB').value;
+      scatter('aChart', BASE.L.map(x => ({x: x.bias*100, y: x[y]*100, size: x.F, short: x.l, label: `${x.name}: bias ${pct(x.bias)}, error ${(x[y]*100).toFixed(1)}%`, color: Math.abs(x.bias) > 0.1 ? C.red : Math.abs(x.bias) < 0.02 && x[y] > 0.05 ? C.sch : C.act})),
+        {xl: 'Bias %: actual vs forecast (left = forecast too high)', yl: y === 'mape' ? 'Forecast error, MAPE %' : 'Schedule error, MAPE %', fx: v => v.toFixed(0) + '%', fy: v => v.toFixed(0) + '%'});
+      return ['Bias and noise need different fixes. Bias (always wrong in one direction) means the process is broken. Noise (wrong both ways) is normal and is covered with a little safety stock.',
+        'Bubbles far to the left are biased. Bubbles high up but near zero are noisy. Switch to schedule error to see how close the customer signal was.',
+        y === 'mape' ? `L1 and L2 sit far left (bias ${pct(BASE.L[0].bias)} and ${pct(BASE.L[1].bias)}). L5 sits near zero bias but has a ${(BASE.L[4].mape*100).toFixed(1)}% error: noise.` : `Using the customer schedule, every Customer A and B line drops below a 3% error. Only L5 stays at ${(BASE.L[4].smape*100).toFixed(1)}%, because the aftermarket has no schedule.`]; }},
+  C: {t: 'Monthly forecast error by line', s: 'Same direction every month?', opts: () => `<label>Line</label>${lineSel('oC1', false)}<label>Compare with</label><select id="oC2" onchange="renderA()"><option value="fc">Sales forecast</option><option value="sch">Customer schedule</option></select>`,
+    draw() { const l = document.getElementById('oC1').value, k = document.getElementById('oC2').value, rr = R.filter(r => r.l === l);
+      const e = MONTHS.map(m => { const r = rr.find(x => x.m === m); return (r.disp/r[k] - 1)*100; });
+      barChart('aChart', MONTHS, [{name: 'Error', values: e, colorFn: v => Math.abs(v) < 3 ? C.grey : v < 0 ? C.red : C.green}], {w: 800, h: 290, fmt: x => (x > 0 ? '+' : '') + x.toFixed(1) + '%'});
+      const neg = e.filter(x => x < -1).length, pos = e.filter(x => x > 1).length;
+      return ['Looking at each month separately shows whether the misses lean one way (bias) or swing both ways (noise). One total number cannot show this.',
+        'All bars on one side, and getting bigger, is bias. Bars on both sides that cancel out is noise. Grey bars are within 3%.',
+        `${LINES[l]} vs ${k === 'fc' ? 'forecast' : 'schedule'}: ${neg} months below, ${pos} months above. ${neg >= 5 ? 'Clear bias: the forecast was too high almost every month.' : pos >= 5 ? 'Consistently under-forecast.' : neg + pos <= 2 ? 'Close every month.' : 'Misses go both ways: noise.'}`]; }},
+  D: {t: 'Stock build-up month by month', s: 'Where did the stock pile up?', opts: () => `<label>Measure</label><select id="oD" onchange="renderA()"><option value="v">Rs lakh</option><option value="u">Units</option></select>`,
+    draw() { const v = document.getElementById('oD').value, cols = ['#E11D48', '#F97316', '#0284C7', '#059669', '#A21CAF'];
+      lineChart('aChart', MONTHS, BASE.L.map((x, i) => ({name: x.l, values: v === 'v' ? x.monthlyValue : x.monthly, color: cols[i]})), {fl: x => fmt(x, 0)});
+      return ['Total stock hides which product is piling up. Tracking each line month by month shows where the cash is going and how fast.',
+        'Lines climbing steeply every month. A flat line means production matched dispatch.',
+        `L1 grew from Rs ${fmt(BASE.L[0].openValue, 0)} lakh to Rs ${fmt(BASE.L[0].value, 0)} lakh and L2 from Rs ${fmt(BASE.L[1].openValue, 0)} to Rs ${fmt(BASE.L[1].value, 0)} lakh. L3 ran down to almost nothing: a shortage risk on the line that was under-forecast.`]; }},
+  E: {t: 'Days of cover vs policy', s: 'How far from the 7-day policy?', opts: () => `<label>Production follows</label><select id="oE" onchange="renderA()"><option value="fc">Sales forecast (what happened)</option><option value="sch">Customer schedule</option></select>`,
+    draw() { const p = document.getElementById('oE').value, L = Object.keys(LINES).map(l => lineCalc(l, p));
+      barChart('aChart', L.map(x => x.l), [{name: 'Days of cover', values: L.map(x => x.days), colorFn: v => v > 10 ? C.red : v < 4 ? C.amber : C.green}, {name: '7-day policy', values: L.map(() => 7), color: C.grey}], {w: 800, h: 290, fmt: x => fmt(x, 1)});
+      return ['Days of cover turns stock into time: how long the warehouse could keep shipping without producing. It makes lines of different sizes comparable.',
+        'Red bars far above the grey 7-day bar are excess stock. Orange bars well below it are a shortage risk.',
+        p === 'fc' ? `L1 holds ${fmt(L[0].days, 0)} days and L2 ${fmt(L[1].days, 0)} days, against a 7-day policy. L3 holds only ${fmt(L[2].days, 1)} days. L1's car model ends in 2026, so part of that stock may never sell.` : `Built to the schedule, every line except L5 sits within a few days of the policy. The customer signal would have kept stock under control.`]; }}
+};
+let curA = 'A';
+function pickA(k) { curA = k; document.querySelectorAll('#alist button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); document.getElementById('aTitle').textContent = 'Analysis ' + k + '. ' + AN[k].t; document.getElementById('aOpts').innerHTML = AN[k].opts(); renderA(); }
+function renderA() { const [w, l, r] = AN[curA].draw(); document.getElementById('aWhy').innerHTML = w; document.getElementById('aLook').innerHTML = l; document.getElementById('aRes').innerHTML = r; }
+function buildExplore() { document.getElementById('alist').innerHTML = Object.entries(AN).map(([k, a]) => `<button data-k="${k}" onclick="pickA('${k}')"><b>${k}. ${a.t}</b><span>${a.s}</span></button>`).join(''); pickA('A'); }
+
+/* ---------- 5 lines ---------- */
+function renderLines() {
+  let t = '<table><tr><th>Line</th><th>Bias %</th><th>Forecast error</th><th>Schedule error</th><th>Closer to actual</th><th>Closing stock</th><th>Days of cover</th><th>Stock value</th><th>Above policy</th></tr>';
+  BASE.L.forEach(x => t += `<tr><td>${x.name}</td><td class="${cls(x.bias)}">${pct(x.bias)}</td><td>${(x.mape*100).toFixed(1)}%</td><td>${(x.smape*100).toFixed(1)}%</td><td>${x.smape < x.mape - 0.0005 ? '<b>Schedule</b>' : 'Same'}</td><td>${fmt(x.close, 0)}</td><td class="${x.days > 10 ? 'neg' : ''}">${fmt(x.days, 1)}</td><td>${fmt(x.value)}</td><td class="${x.excess > 1 ? 'neg' : ''}">${fmt(x.excess)}</td></tr>`);
+  t += `<tr class="total"><td>All lines</td><td class="neg">${pct(BASE.T.bias)}</td><td></td><td></td><td></td><td>${fmt(BASE.T.close, 0)}</td><td>${fmt(BASE.T.days, 1)}</td><td>${fmt(BASE.T.value)}</td><td class="neg">${fmt(BASE.T.excess)}</td></tr></table>`;
+  document.getElementById('lineTable').innerHTML = t;
+  const labs = BASE.L.map(x => x.l);
+  barChart('lineUnits', labs, [{name: 'Forecast error', values: BASE.L.map(x => x.mape*100), color: C.fc}, {name: 'Schedule error', values: BASE.L.map(x => x.smape*100), color: C.sch}], {w: 420, fmt: x => x.toFixed(1) + '%'});
+  barChart('lineCM', labs, [{name: 'Days of cover', values: BASE.L.map(x => x.days), colorFn: v => v > 10 ? C.red : v < 4 ? C.amber : C.green}], {w: 420, fmt: x => fmt(x, 0)});
+  barChart('lineShare', labs, [{name: 'Above policy', values: BASE.L.map(x => x.excess), colorFn: v => v > 1 ? C.red : C.grey}], {w: 420, fmt: x => fmt(x, 0)});
+}
+
+/* ---------- 6 cost ---------- */
+function renderBridge() {
+  const T = BASE.T;
+  const cards = [['Closing stock value', 'Rs ' + fmt(T.value) + ' lakh', `From Rs ${fmt(T.openValue)} lakh in October`], ['Above the 7-day policy', 'Rs ' + fmt(T.excess) + ' lakh', 'Cash that could be used elsewhere'], ['Yearly carrying cost', 'Rs ' + fmt(T.carry) + ' lakh', '12% a year: interest, storage, obsolescence']];
+  document.getElementById('costCards').innerHTML = cards.map(([a, b, c]) => `<div class="card kpi"><div class="lab">${a}</div><div class="val neg">${b}</div><div class="note">${c}</div></div>`).join('');
+  waterfall('bridgeChart', 'Stock at policy', T.targetValue, BASE.L.map(x => [x.l, x.value - x.targetValue]), 'Actual stock', T.value);
+  let tb = '<table><tr><th>Line</th><th>Policy stock</th><th>Actual stock</th><th>Difference</th><th>Days of cover</th></tr>';
+  BASE.L.forEach(x => tb += `<tr><td>${x.name}</td><td>${fmt(x.targetValue)}</td><td>${fmt(x.value)}</td><td class="${x.value - x.targetValue > 0 ? 'neg' : 'pos'}">${(x.value - x.targetValue > 0 ? '+' : '') + fmt(x.value - x.targetValue)}</td><td>${fmt(x.days, 1)}</td></tr>`);
+  tb += `<tr class="total"><td>All lines</td><td>${fmt(T.targetValue)}</td><td>${fmt(T.value)}</td><td class="neg">+${fmt(T.value - T.targetValue)}</td><td>${fmt(T.days, 1)}</td></tr></table><p class="note">Above policy (Rs ${fmt(T.excess)} lakh) counts only lines over 7 days. L3 is below policy, so the total difference is slightly smaller.</p>`;
+  document.getElementById('bridgeTable').innerHTML = tb;
+  barChart('bridgeRank', BASE.L.map(x => x.l), [{name: 'Opening, October', values: BASE.L.map(x => x.openValue), color: C.blue}, {name: 'Closing, March', values: BASE.L.map(x => x.value), color: C.act}], {w: 520, fmt: x => fmt(x, 0)});
+}
+
+/* ---------- 7 what if and KPIs ---------- */
+let wi = 'sch';
+function renderMetal() {
+  document.getElementById('wiSeg').innerHTML = Object.entries(PLANS).map(([k, n]) => `<button class="${wi === k ? 'on' : ''}" onclick="wi='${k}';renderMetal()">${n}</button>`).join('');
+  const X = plantCalc(wi).T, B = BASE.T;
+  document.getElementById('wiOut').innerHTML = `<div class="story" style="margin:4px 0 12px">${wi === 'fc' ? `This is what happened: Rs ${fmt(B.value)} lakh of stock and Rs ${fmt(B.carry)} lakh a year to carry the excess.` : `Stock would have been Rs ${fmt(X.value)} lakh instead of Rs ${fmt(B.value)} lakh: <span class="pos">Rs ${fmt(B.value - X.value)} lakh of cash freed</span>, and Rs ${fmt(B.carry - X.carry)} lakh a year less carrying cost.`}</div>`;
+  barChart('wiChart', ['Stock value', 'Above policy', 'Carrying cost a year'], [{name: 'Built to forecast (what happened)', values: [B.value, B.excess, B.carry], color: C.red}, {name: PLANS[wi], values: [X.value, X.excess, X.carry], color: C.act}], {w: 800, h: 270, fmt: x => fmt(x, 0)});
+  const v = [['Production plan adherence', (B.adherence*100).toFixed(1) + '%', 'Misleading', 'Green because the plant built exactly to a wrong forecast.'], ['On-time delivery', '99.6%', 'Misleading', 'Easy to hit with a full warehouse; says nothing about cost.'],
+    ['Forecast accuracy, company', (B.accuracy*100).toFixed(1) + '%', 'Misleading', 'One company number hides that two lines were biased every month.'], ['Dispatch vs forecast', (B.A/B.F*100).toFixed(1) + '%', 'Trust', 'Shows the real shortfall.'],
+    ['Finished goods stock', 'Rs ' + fmt(B.value) + ' lakh', 'Trust', 'Shows the cash tied up.'], ['Stock cover', fmt(B.days) + ' days', 'Trust', 'Shows how far stock is from the 7-day policy.']];
+  document.getElementById('verdicts').innerHTML = v.map(([n, val, ans, why], i) => { const s = VSEL[i], fb = s ? (s === ans ? `<span class="pos">Correct. ${why}</span>` : '<span class="neg">Think again: could this look good while the warehouse fills up?</span>') : '';
+    return `<div class="vcard"><div class="vt">${n}</div><div class="vv">${val}</div><div class="vbtns"><button class="${s === 'Trust' ? 'sel-t' : ''}" onclick="VSEL[${i}]='Trust';renderMetal()">Trust</button><button class="${s === 'Misleading' ? 'sel-m' : ''}" onclick="VSEL[${i}]='Misleading';renderMetal()">Misleading</button></div><div class="vfb">${fb}</div></div>`; }).join('');
+}
+const VSEL = {};
+
+/* ---------- 8 data ---------- */
+function renderData() {
+  const l = document.getElementById('fLine').value, m = document.getElementById('fMonth').value, rr = R.filter(r => (l === 'all' || r.l === l) && (m === 'all' || r.m === m));
+  let t = '<tr><th>Month</th><th style="text-align:left">Line</th><th style="text-align:left">Customer</th><th style="text-align:left">Product</th><th>Sales forecast</th><th>Customer schedule</th><th>Production</th><th>Actual dispatch</th><th>Standard cost (Rs)</th></tr>';
+  rr.forEach(r => t += `<tr><td>${r.m}</td><td style="text-align:left">${r.l}</td><td style="text-align:left">${r.c}</td><td style="text-align:left">${r.p}</td><td>${fmt(r.fc, 0)}</td><td>${fmt(r.sch, 0)}</td><td>${fmt(r.prod, 0)}</td><td>${fmt(r.disp, 0)}</td><td>${fmt(r.cost, 0)}</td></tr>`);
+  t += `<tr class="total"><td>Total</td><td></td><td></td><td></td><td>${fmt(sum(rr, r => r.fc), 0)}</td><td>${fmt(sum(rr, r => r.sch), 0)}</td><td>${fmt(sum(rr, r => r.prod), 0)}</td><td>${fmt(sum(rr, r => r.disp), 0)}</td><td></td></tr>`;
+  document.getElementById('dataTable').innerHTML = t;
+  let f = '<table><tr><th>Line</th><th>Opening stock (units)</th><th>Standard cost (Rs)</th><th>Opening value (Rs lakh)</th></tr>';
+  BASE.L.forEach(x => f += `<tr><td>${x.name}</td><td>${fmt(x.open, 0)}</td><td>${fmt(x.cost, 0)}</td><td>${fmt(x.openValue)}</td></tr>`);
+  f += `</table><p class="note">Policy: 7 days of dispatch as stock, 25 working days a month, carrying cost 12% a year. Customer A's compact car model ends production in the second half of 2026.</p>`;
+  document.getElementById('fixedTable').innerHTML = f;
+}
+
+/* ---------- init ---------- */
+const lineOptions = '<option value="all">All lines</option>' + Object.entries(LINES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+['tLine', 'fLine'].forEach(id => document.getElementById(id).innerHTML = lineOptions);
+document.getElementById('fMonth').innerHTML = '<option value="all">All months</option>' + MONTHS.map(m => `<option value="${m}">${m}</option>`).join('');
+function renderAll() { renderStart(); renderSummary(); renderTree(); renderA(); renderLines(); renderBridge(); renderMetal(); }
+buildExplore(); renderAll(); renderData();
+let rsz; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(renderAll, 150); });
+
+</script>
+</body>
+</html>
